@@ -35,7 +35,7 @@ local AccentPresets = {
     Blue   = Color3.fromRGB(79, 142, 255),
     Green  = Color3.fromRGB(74, 222, 128),
     Cyan   = Color3.fromRGB(56, 217, 232),
-    Pink   = Color3.fromRGB(240, 120, 200),
+    Pink   = Color3.fromRGB(255, 92, 141),
     Gold   = Color3.fromRGB(245, 184, 61),
     White  = Color3.fromRGB(226, 228, 236),
 }
@@ -54,24 +54,123 @@ local NotifPositions = {"Top-Right", "Top-Left", "Top-Center", "Bottom-Right", "
 local HUDPositions = {"Top-Right", "Top-Left", "Bottom-Right", "Bottom-Left"}
 local HUDStyles = {"Straight Line", "Full Outline", "Top + Side", "Minimal"}
 
+local ThemePresets = {
+    Default = {
+        Accent = "Purple", Font = "Gotham",
+        WinTop = Color3.fromRGB(20, 22, 30), WinBot = Color3.fromRGB(13, 14, 20),
+        TitleBg = Color3.fromRGB(17, 19, 27), SidebarBg = Color3.fromRGB(15, 17, 24),
+        FooterBg = Color3.fromRGB(11, 12, 18), CardBg = Color3.fromRGB(22, 24, 34),
+        RowBg = Color3.fromRGB(28, 31, 43), RowHover = Color3.fromRGB(36, 40, 54),
+        InputBg = Color3.fromRGB(13, 15, 21), HudBg = Color3.fromRGB(12, 14, 20),
+        Border = Color3.fromRGB(46, 50, 66), BorderSoft = Color3.fromRGB(36, 39, 52),
+        TxtPrimary = Color3.fromRGB(240, 242, 248), TxtDim = Color3.fromRGB(162, 167, 184),
+        TxtFaint = Color3.fromRGB(108, 113, 130),
+        RadiusScale = 1, StrokeMult = 1, Scanlines = false,
+    },
+    Strawberry = {
+        Accent = "Pink", Font = "Gotham",
+        WinTop = Color3.fromRGB(36, 19, 27), WinBot = Color3.fromRGB(22, 11, 17),
+        TitleBg = Color3.fromRGB(31, 16, 24), SidebarBg = Color3.fromRGB(27, 14, 21),
+        FooterBg = Color3.fromRGB(20, 9, 15), CardBg = Color3.fromRGB(43, 23, 33),
+        RowBg = Color3.fromRGB(54, 29, 42), RowHover = Color3.fromRGB(68, 37, 53),
+        InputBg = Color3.fromRGB(25, 12, 19), HudBg = Color3.fromRGB(26, 12, 20),
+        Border = Color3.fromRGB(92, 45, 65), BorderSoft = Color3.fromRGB(71, 34, 50),
+        TxtPrimary = Color3.fromRGB(255, 241, 245), TxtDim = Color3.fromRGB(226, 169, 185),
+        TxtFaint = Color3.fromRGB(168, 111, 128),
+        RadiusScale = 1.25, StrokeMult = 1, Scanlines = false,
+    },
+    Pixel = {
+        Accent = "Green", Font = "Code",
+        WinTop = Color3.fromRGB(16, 20, 38), WinBot = Color3.fromRGB(9, 11, 23),
+        TitleBg = Color3.fromRGB(13, 16, 32), SidebarBg = Color3.fromRGB(12, 15, 29),
+        FooterBg = Color3.fromRGB(8, 10, 20), CardBg = Color3.fromRGB(21, 26, 48),
+        RowBg = Color3.fromRGB(27, 34, 61), RowHover = Color3.fromRGB(36, 45, 80),
+        InputBg = Color3.fromRGB(10, 13, 26), HudBg = Color3.fromRGB(10, 13, 26),
+        Border = Color3.fromRGB(62, 76, 122), BorderSoft = Color3.fromRGB(45, 55, 92),
+        TxtPrimary = Color3.fromRGB(236, 255, 242), TxtDim = Color3.fromRGB(155, 179, 204),
+        TxtFaint = Color3.fromRGB(100, 118, 153),
+        RadiusScale = 0, StrokeMult = 2, Scanlines = true,
+    },
+    Matcha = {
+        Accent = "Green", Font = "Ubuntu",
+        WinTop = Color3.fromRGB(19, 29, 24), WinBot = Color3.fromRGB(12, 19, 15),
+        TitleBg = Color3.fromRGB(17, 26, 21), SidebarBg = Color3.fromRGB(15, 23, 19),
+        FooterBg = Color3.fromRGB(10, 16, 13), CardBg = Color3.fromRGB(24, 37, 30),
+        RowBg = Color3.fromRGB(32, 48, 39), RowHover = Color3.fromRGB(40, 60, 49),
+        InputBg = Color3.fromRGB(13, 20, 16), HudBg = Color3.fromRGB(13, 21, 17),
+        Border = Color3.fromRGB(49, 74, 59), BorderSoft = Color3.fromRGB(37, 57, 45),
+        TxtPrimary = Color3.fromRGB(239, 246, 237), TxtDim = Color3.fromRGB(166, 191, 169),
+        TxtFaint = Color3.fromRGB(107, 133, 112),
+        RadiusScale = 1, StrokeMult = 1, Scanlines = false,
+    },
+    Vapor = {
+        Accent = "Cyan", Font = "Gotham",
+        WinTop = Color3.fromRGB(26, 17, 48), WinBot = Color3.fromRGB(16, 10, 31),
+        TitleBg = Color3.fromRGB(22, 14, 41), SidebarBg = Color3.fromRGB(19, 12, 36),
+        FooterBg = Color3.fromRGB(13, 8, 25), CardBg = Color3.fromRGB(34, 22, 61),
+        RowBg = Color3.fromRGB(43, 28, 76), RowHover = Color3.fromRGB(54, 36, 94),
+        InputBg = Color3.fromRGB(18, 11, 34), HudBg = Color3.fromRGB(19, 11, 36),
+        Border = Color3.fromRGB(79, 53, 125), BorderSoft = Color3.fromRGB(59, 39, 97),
+        TxtPrimary = Color3.fromRGB(246, 239, 255), TxtDim = Color3.fromRGB(194, 174, 230),
+        TxtFaint = Color3.fromRGB(131, 110, 168),
+        RadiusScale = 1, StrokeMult = 1, Scanlines = false,
+    },
+    ["Amber CRT"] = {
+        Accent = "Gold", Font = "RobotoMono",
+        WinTop = Color3.fromRGB(22, 20, 12), WinBot = Color3.fromRGB(14, 12, 7),
+        TitleBg = Color3.fromRGB(19, 17, 10), SidebarBg = Color3.fromRGB(17, 15, 9),
+        FooterBg = Color3.fromRGB(11, 10, 6), CardBg = Color3.fromRGB(28, 25, 16),
+        RowBg = Color3.fromRGB(36, 32, 20), RowHover = Color3.fromRGB(46, 41, 25),
+        InputBg = Color3.fromRGB(14, 12, 7), HudBg = Color3.fromRGB(14, 12, 7),
+        Border = Color3.fromRGB(74, 63, 34), BorderSoft = Color3.fromRGB(56, 47, 25),
+        TxtPrimary = Color3.fromRGB(255, 239, 199), TxtDim = Color3.fromRGB(201, 175, 118),
+        TxtFaint = Color3.fromRGB(133, 113, 70),
+        RadiusScale = 0.3, StrokeMult = 1.5, Scanlines = true,
+    },
+    Frost = {
+        Accent = "Blue", Font = "Gotham",
+        WinTop = Color3.fromRGB(20, 30, 41), WinBot = Color3.fromRGB(13, 20, 28),
+        TitleBg = Color3.fromRGB(17, 26, 36), SidebarBg = Color3.fromRGB(15, 23, 32),
+        FooterBg = Color3.fromRGB(10, 16, 23), CardBg = Color3.fromRGB(24, 36, 49),
+        RowBg = Color3.fromRGB(31, 46, 62), RowHover = Color3.fromRGB(39, 57, 77),
+        InputBg = Color3.fromRGB(13, 21, 30), HudBg = Color3.fromRGB(13, 21, 30),
+        Border = Color3.fromRGB(50, 72, 97), BorderSoft = Color3.fromRGB(37, 55, 75),
+        TxtPrimary = Color3.fromRGB(238, 247, 255), TxtDim = Color3.fromRGB(159, 184, 209),
+        TxtFaint = Color3.fromRGB(100, 125, 150),
+        RadiusScale = 1.1, StrokeMult = 1, Scanlines = false,
+    },
+}
+local ThemeNames = {"Default", "Strawberry", "Pixel", "Matcha", "Vapor", "Amber CRT", "Frost"}
+
+local function resolveThemeName(name)
+    if typeof(name) ~= "string" then return nil end
+    if ThemePresets[name] then return name end
+    local low = name:lower():gsub("%s+", "")
+    for _, k in ipairs(ThemeNames) do
+        if k:lower():gsub("%s+", "") == low then return k end
+    end
+    return nil
+end
+
 local KeyNameToCode = {}
 for _, kc in ipairs(Enum.KeyCode:GetEnumItems()) do
     KeyNameToCode[kc.Name] = kc
 end
 
--- colors
-local WIN_BG       = Color3.fromRGB(11, 12, 16)
-local TITLE_BG     = Color3.fromRGB(14, 15, 21)
-local SIDEBAR_BG   = Color3.fromRGB(12, 13, 18)
-local CARD_BG      = Color3.fromRGB(15, 16, 22)
-local ROW_BG       = Color3.fromRGB(19, 20, 27)
-local ROW_BG_HOVER = Color3.fromRGB(26, 28, 37)
-local INPUT_BG     = Color3.fromRGB(11, 12, 17)
-local BORDER       = Color3.fromRGB(34, 36, 46)
-local BORDER_SOFT  = Color3.fromRGB(27, 29, 38)
-local TXT_PRIMARY  = Color3.fromRGB(238, 240, 246)
-local TXT_DIM      = Color3.fromRGB(156, 160, 174)
-local TXT_FAINT    = Color3.fromRGB(102, 106, 120)
+-- default palette refs
+local DEF_PAL      = ThemePresets.Default
+local WIN_BG       = DEF_PAL.WinBot
+local TITLE_BG     = DEF_PAL.TitleBg
+local SIDEBAR_BG   = DEF_PAL.SidebarBg
+local CARD_BG      = DEF_PAL.CardBg
+local ROW_BG       = DEF_PAL.RowBg
+local ROW_BG_HOVER = DEF_PAL.RowHover
+local INPUT_BG     = DEF_PAL.InputBg
+local BORDER       = DEF_PAL.Border
+local BORDER_SOFT  = DEF_PAL.BorderSoft
+local TXT_PRIMARY  = DEF_PAL.TxtPrimary
+local TXT_DIM      = DEF_PAL.TxtDim
+local TXT_FAINT    = DEF_PAL.TxtFaint
 local NOTIF_W      = 324
 local NOTIF_H      = 56
 
@@ -91,8 +190,8 @@ local function MixColor(base, accent, alpha)
     return base:Lerp(accent, alpha or 0.14)
 end
 
-local function EnabledBg(accent)
-    return MixColor(ROW_BG, accent, 0.16)
+local function EnabledBg(accent, baseRowBg)
+    return MixColor(baseRowBg or ROW_BG, accent, 0.18)
 end
 
 local function Cr(p, r)
@@ -132,26 +231,43 @@ function NexaUI:CreateWindow(config)
 
     local W = setmetatable({}, { __index = NexaUI })
 
-    W.CurrentAccent = theme.Accent or AccentPresets.Purple
-    W.CurrentAccentName = "Purple"
-    if typeof(theme.Accent) == "string" and AccentPresets[theme.Accent] then
-        W.CurrentAccentName = theme.Accent
-        W.CurrentAccent = AccentPresets[theme.Accent]
-    elseif typeof(theme.Accent) == "Color3" then
-        for name, col in pairs(AccentPresets) do
-            if col == theme.Accent then
-                W.CurrentAccentName = name
-                break
+    local reqTheme = resolveThemeName(theme.Preset or theme.Style or theme.Theme) or "Default"
+    W.CurrentThemeName = reqTheme
+    W.Palette = ThemePresets[reqTheme]
+
+    local defaultAccName = W.Palette.Accent or "Purple"
+    W.CurrentAccent = AccentPresets[defaultAccName] or AccentPresets.Purple
+    W.CurrentAccentName = defaultAccName
+    if theme.Accent ~= nil then
+        if typeof(theme.Accent) == "string" and AccentPresets[theme.Accent] then
+            W.CurrentAccentName = theme.Accent
+            W.CurrentAccent = AccentPresets[theme.Accent]
+        elseif typeof(theme.Accent) == "Color3" then
+            W.CurrentAccent = theme.Accent
+            for name, col in pairs(AccentPresets) do
+                if col == theme.Accent then
+                    W.CurrentAccentName = name
+                    break
+                end
             end
         end
     end
 
-    W.CurrentFont = theme.Font or Enum.Font.Gotham
-    W.CurrentFontName = "Gotham"
-    for n, f in pairs(FontPresets) do
-        if f == W.CurrentFont then
-            W.CurrentFontName = n
-            break
+    local defaultFontName = W.Palette.Font or "Gotham"
+    W.CurrentFont = FontPresets[defaultFontName] or Enum.Font.Gotham
+    W.CurrentFontName = defaultFontName
+    if theme.Font ~= nil then
+        if typeof(theme.Font) == "string" and FontPresets[theme.Font] then
+            W.CurrentFontName = theme.Font
+            W.CurrentFont = FontPresets[theme.Font]
+        else
+            W.CurrentFont = theme.Font
+            for n, f in pairs(FontPresets) do
+                if f == W.CurrentFont then
+                    W.CurrentFontName = n
+                    break
+                end
+            end
         end
     end
 
@@ -185,6 +301,9 @@ function NexaUI:CreateWindow(config)
     W._surfaces = {}
     W._sectionTitles = {}
     W._pageBtns = {}
+    W._themeColors = {}
+    W._themeStrokes = {}
+    W._themeCorners = {}
     W._listening = nil
     W._searchIdx = {}
     W._pages = {}
@@ -238,6 +357,30 @@ function NexaUI:CreateWindow(config)
         table.insert(W._fonted, obj)
     end
 
+    local function bindTheme(obj, prop, role)
+        local col = W.Palette[role]
+        if col then
+            pcall(function() obj[prop] = col end)
+            table.insert(W._themeColors, { obj = obj, prop = prop, role = role })
+        end
+        return obj
+    end
+
+    local function bindCorner(p, r)
+        local rad = math.round((r or 6) * (W.Palette.RadiusScale or 1))
+        local c = Cr(p, rad)
+        table.insert(W._themeCorners, { corner = c, base = r or 6 })
+        return c
+    end
+
+    local function bindStroke(p, role, thickness, transparency)
+        local col = W.Palette[role] or W.Palette.Border
+        local baseThick = thickness or 1
+        local s = Stroke(p, col, baseThick * (W.Palette.StrokeMult or 1), transparency)
+        table.insert(W._themeStrokes, { stroke = s, role = role, baseThick = baseThick })
+        return s
+    end
+
     local function rowHeight()
         return W.Compact and 38 or 32
     end
@@ -279,13 +422,14 @@ function NexaUI:CreateWindow(config)
     wm.Position = UDim2.new(1, -14, 1, -14)
     wm.Size = UDim2.new(0, 0, 0, 24)
     wm.AutomaticSize = Enum.AutomaticSize.X
-    wm.BackgroundColor3 = TITLE_BG
+    wm.BackgroundColor3 = W.Palette.TitleBg
     wm.BackgroundTransparency = 0.25
     wm.BorderSizePixel = 0
     wm.ZIndex = 1000
     wm.Parent = W.ScreenGui
-    Cr(wm, 6)
-    local wmStroke = Stroke(wm, BORDER, 1, 0.25)
+    bindTheme(wm, "BackgroundColor3", "TitleBg")
+    bindCorner(wm, 6)
+    bindStroke(wm, "Border", 1, 0.25)
     local wmPad = Instance.new("UIPadding", wm)
     wmPad.PaddingLeft = UDim.new(0, 10)
     wmPad.PaddingRight = UDim.new(0, 10)
@@ -294,11 +438,12 @@ function NexaUI:CreateWindow(config)
     wmLbl.AutomaticSize = Enum.AutomaticSize.X
     wmLbl.BackgroundTransparency = 1
     wmLbl.Text = "NexaUI v3.0  •  " .. (config.Name or "Script")
-    wmLbl.TextColor3 = TXT_DIM
+    wmLbl.TextColor3 = W.Palette.TxtDim
     wmLbl.Font = W.CurrentFont
     wmLbl.TextSize = 11
     wmLbl.ZIndex = 1001
     wmLbl.Parent = wm
+    bindTheme(wmLbl, "TextColor3", "TxtDim")
     W:_registerFont(wmLbl)
     W:_surface(wm, 0.25)
 
@@ -313,28 +458,28 @@ function NexaUI:CreateWindow(config)
     W.Backdrop.Visible = false
     W.Backdrop.Parent = W.ScreenGui
 
-    -- Main Window
+    -- Main Window (keep BackgroundColor3 white so UIGradient colors aren't multiplied into black)
     local win = Instance.new("Frame")
     win.Name = "Window"
     win.AnchorPoint = Vector2.new(0.5, 0.5)
     win.Position = UDim2.new(0.5, 0, 0.5, 0)
     win.Size = UDim2.new(0, 700, 0, 464)
-    win.BackgroundColor3 = WIN_BG
+    win.BackgroundColor3 = Color3.new(1, 1, 1)
     win.BorderSizePixel = 0
     win.ZIndex = 10
     win.ClipsDescendants = true
     win.Parent = W.ScreenGui
-    Cr(win, 10)
+    bindCorner(win, 10)
     W.WindowFrame = win
 
     local winGrad = Instance.new("UIGradient", win)
     winGrad.Rotation = 90
     winGrad.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(15, 16, 22)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 11, 15)),
+        ColorSequenceKeypoint.new(0, W.Palette.WinTop),
+        ColorSequenceKeypoint.new(1, W.Palette.WinBot),
     })
 
-    local winStroke = Stroke(win, W.CurrentAccent, 1, 0.55)
+    local winStroke = Stroke(win, W.CurrentAccent, W.Palette.StrokeMult or 1, 0.45)
     W._accentStroke = winStroke
     W:_surface(win)
     W:_registerBreath(winStroke, "Color")
@@ -343,6 +488,27 @@ function NexaUI:CreateWindow(config)
     winGlow.Name = "Glow"
     W._glowStroke = winGlow
     W:_registerBreath(winGlow, "Color")
+
+    -- Optional CRT scanlines for retro themes
+    local scanlines = Instance.new("Frame")
+    scanlines.Name = "Scanlines"
+    scanlines.Size = UDim2.new(1, 0, 1, 0)
+    scanlines.BackgroundTransparency = 1
+    scanlines.BorderSizePixel = 0
+    scanlines.ZIndex = 14
+    scanlines.Visible = (W.Palette.Scanlines == true)
+    scanlines.Parent = win
+    for si = 1, 24 do
+        local line = Instance.new("Frame")
+        line.Size = UDim2.new(1, 0, 0, 1)
+        line.Position = UDim2.new(0, 0, (si - 1) / 24, 0)
+        line.BackgroundColor3 = Color3.new(0, 0, 0)
+        line.BackgroundTransparency = 0.86
+        line.BorderSizePixel = 0
+        line.ZIndex = 14
+        line.Parent = scanlines
+    end
+    W._scanlines = scanlines
 
     local winScale = Instance.new("UIScale", win)
     winScale.Scale = W.UIScaleVal
@@ -355,30 +521,32 @@ function NexaUI:CreateWindow(config)
     local titlebar = Instance.new("Frame")
     titlebar.Name = "Titlebar"
     titlebar.Size = UDim2.new(1, 0, 0, 48)
-    titlebar.BackgroundColor3 = TITLE_BG
+    titlebar.BackgroundColor3 = W.Palette.TitleBg
     titlebar.BorderSizePixel = 0
     titlebar.ZIndex = 11
     titlebar.Parent = win
+    bindTheme(titlebar, "BackgroundColor3", "TitleBg")
     W:_surface(titlebar)
 
     local titleEdge = Instance.new("Frame")
     titleEdge.Size = UDim2.new(1, 0, 0, 1)
     titleEdge.Position = UDim2.new(0, 0, 1, -1)
-    titleEdge.BackgroundColor3 = BORDER
+    titleEdge.BackgroundColor3 = W.Palette.Border
     titleEdge.BorderSizePixel = 0
     titleEdge.ZIndex = 12
     titleEdge.Parent = titlebar
+    bindTheme(titleEdge, "BackgroundColor3", "Border")
 
     -- logo badge
     local emblem = Instance.new("Frame")
     emblem.Size = UDim2.new(0, 28, 0, 28)
     emblem.Position = UDim2.new(0, 12, 0.5, -14)
-    emblem.BackgroundColor3 = MixColor(TITLE_BG, W.CurrentAccent, 0.18)
+    emblem.BackgroundColor3 = MixColor(W.Palette.TitleBg, W.CurrentAccent, 0.18)
     emblem.BorderSizePixel = 0
     emblem.ZIndex = 12
     emblem.Parent = titlebar
-    Cr(emblem, 7)
-    local emblemStroke = Stroke(emblem, W.CurrentAccent, 1, 0.45)
+    bindCorner(emblem, 7)
+    local emblemStroke = Stroke(emblem, W.CurrentAccent, W.Palette.StrokeMult or 1, 0.45)
 
     local titleIcon = Instance.new("TextLabel")
     titleIcon.Size = UDim2.new(1, 0, 1, 0)
@@ -398,13 +566,14 @@ function NexaUI:CreateWindow(config)
     titleLbl.Position = UDim2.new(0, 48, 0, 8)
     titleLbl.BackgroundTransparency = 1
     titleLbl.Text = config.Name or "NexaUI"
-    titleLbl.TextColor3 = TXT_PRIMARY
+    titleLbl.TextColor3 = W.Palette.TxtPrimary
     titleLbl.Font = Enum.Font.GothamBold
     titleLbl.TextSize = 13
     titleLbl.TextXAlignment = Enum.TextXAlignment.Left
     titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
     titleLbl.ZIndex = 12
     titleLbl.Parent = titlebar
+    bindTheme(titleLbl, "TextColor3", "TxtPrimary")
     W:_registerFont(titleLbl)
 
     local subLbl = Instance.new("TextLabel")
@@ -412,13 +581,14 @@ function NexaUI:CreateWindow(config)
     subLbl.Position = UDim2.new(0, 48, 0, 26)
     subLbl.BackgroundTransparency = 1
     subLbl.Text = config.Subtitle or ("v" .. NexaUI.Version .. " • " .. W.KeybindToggle.Name)
-    subLbl.TextColor3 = TXT_FAINT
+    subLbl.TextColor3 = W.Palette.TxtFaint
     subLbl.Font = W.CurrentFont
     subLbl.TextSize = 10
     subLbl.TextXAlignment = Enum.TextXAlignment.Left
     subLbl.TextTruncate = Enum.TextTruncate.AtEnd
     subLbl.ZIndex = 12
     subLbl.Parent = titlebar
+    bindTheme(subLbl, "TextColor3", "TxtFaint")
     W:_registerFont(subLbl)
 
     -- search bar
@@ -426,24 +596,26 @@ function NexaUI:CreateWindow(config)
     searchWrap.Name = "SearchWrap"
     searchWrap.Size = UDim2.new(1, -264, 0, 30)
     searchWrap.Position = UDim2.new(0, 206, 0.5, -15)
-    searchWrap.BackgroundColor3 = INPUT_BG
+    searchWrap.BackgroundColor3 = W.Palette.InputBg
     searchWrap.BorderSizePixel = 0
     searchWrap.ZIndex = 12
     searchWrap.Parent = titlebar
-    Cr(searchWrap, 6)
+    bindTheme(searchWrap, "BackgroundColor3", "InputBg")
+    bindCorner(searchWrap, 6)
     W:_surface(searchWrap)
-    local searchStroke = Stroke(searchWrap, BORDER, 1, 0.1)
+    local searchStroke = bindStroke(searchWrap, "Border", 1, 0.1)
 
     local searchGlyph = Instance.new("TextLabel")
     searchGlyph.Size = UDim2.new(0, 24, 1, 0)
     searchGlyph.Position = UDim2.new(0, 4, 0, 0)
     searchGlyph.BackgroundTransparency = 1
     searchGlyph.Text = "⌕"
-    searchGlyph.TextColor3 = TXT_FAINT
+    searchGlyph.TextColor3 = W.Palette.TxtFaint
     searchGlyph.Font = Enum.Font.GothamBold
     searchGlyph.TextSize = 14
     searchGlyph.ZIndex = 13
     searchGlyph.Parent = searchWrap
+    bindTheme(searchGlyph, "TextColor3", "TxtFaint")
 
     local searchBox = Instance.new("TextBox")
     searchBox.Name = "Search"
@@ -452,14 +624,16 @@ function NexaUI:CreateWindow(config)
     searchBox.BackgroundTransparency = 1
     searchBox.Text = ""
     searchBox.PlaceholderText = "Search modules... (Ctrl+K)"
-    searchBox.PlaceholderColor3 = TXT_FAINT
-    searchBox.TextColor3 = TXT_PRIMARY
+    searchBox.PlaceholderColor3 = W.Palette.TxtFaint
+    searchBox.TextColor3 = W.Palette.TxtPrimary
     searchBox.Font = W.CurrentFont
     searchBox.TextSize = 11
     searchBox.TextXAlignment = Enum.TextXAlignment.Left
     searchBox.ClearTextOnFocus = false
     searchBox.ZIndex = 13
     searchBox.Parent = searchWrap
+    bindTheme(searchBox, "PlaceholderColor3", "TxtFaint")
+    bindTheme(searchBox, "TextColor3", "TxtPrimary")
     W:_registerFont(searchBox)
     W._searchBox = searchBox
 
@@ -468,12 +642,13 @@ function NexaUI:CreateWindow(config)
     searchClear.Position = UDim2.new(1, -26, 0.5, -11)
     searchClear.BackgroundTransparency = 1
     searchClear.Text = "×"
-    searchClear.TextColor3 = TXT_FAINT
+    searchClear.TextColor3 = W.Palette.TxtFaint
     searchClear.Font = Enum.Font.GothamBold
     searchClear.TextSize = 14
     searchClear.Visible = false
     searchClear.ZIndex = 13
     searchClear.Parent = searchWrap
+    bindTheme(searchClear, "TextColor3", "TxtFaint")
     searchClear.MouseButton1Click:Connect(function()
         searchBox.Text = ""
     end)
@@ -482,30 +657,32 @@ function NexaUI:CreateWindow(config)
         playTween(searchStroke, TweenInfo.new(0.14), { Color = W.CurrentAccent, Transparency = 0.2 })
     end)
     searchBox.FocusLost:Connect(function()
-        playTween(searchStroke, TweenInfo.new(0.18), { Color = BORDER, Transparency = 0.1 })
+        playTween(searchStroke, TweenInfo.new(0.18), { Color = W.Palette.Border, Transparency = 0.1 })
     end)
 
     -- Hide button
     local hideBtn = Instance.new("TextButton")
     hideBtn.Size = UDim2.new(0, 30, 0, 30)
     hideBtn.Position = UDim2.new(1, -42, 0.5, -15)
-    hideBtn.BackgroundColor3 = ROW_BG
+    hideBtn.BackgroundColor3 = W.Palette.RowBg
     hideBtn.Text = "—"
-    hideBtn.TextColor3 = TXT_DIM
+    hideBtn.TextColor3 = W.Palette.TxtDim
     hideBtn.Font = Enum.Font.GothamBold
     hideBtn.TextSize = 12
     hideBtn.BorderSizePixel = 0
     hideBtn.AutoButtonColor = false
     hideBtn.ZIndex = 12
     hideBtn.Parent = titlebar
-    Cr(hideBtn, 6)
-    Stroke(hideBtn, BORDER, 1, 0.25)
+    bindTheme(hideBtn, "BackgroundColor3", "RowBg")
+    bindTheme(hideBtn, "TextColor3", "TxtDim")
+    bindCorner(hideBtn, 6)
+    bindStroke(hideBtn, "Border", 1, 0.25)
     W:_surface(hideBtn)
     hideBtn.MouseEnter:Connect(function()
-        playTween(hideBtn, TweenInfo.new(0.12), { BackgroundColor3 = ROW_BG_HOVER, TextColor3 = TXT_PRIMARY })
+        playTween(hideBtn, TweenInfo.new(0.12), { BackgroundColor3 = W.Palette.RowHover, TextColor3 = W.Palette.TxtPrimary })
     end)
     hideBtn.MouseLeave:Connect(function()
-        playTween(hideBtn, TweenInfo.new(0.12), { BackgroundColor3 = ROW_BG, TextColor3 = TXT_DIM })
+        playTween(hideBtn, TweenInfo.new(0.12), { BackgroundColor3 = W.Palette.RowBg, TextColor3 = W.Palette.TxtDim })
     end)
     hideBtn.MouseButton1Click:Connect(function() W:ToggleUI() end)
 
@@ -514,10 +691,11 @@ function NexaUI:CreateWindow(config)
     sidebar.Name = "Sidebar"
     sidebar.Size = UDim2.new(0, 164, 1, -48)
     sidebar.Position = UDim2.new(0, 0, 0, 48)
-    sidebar.BackgroundColor3 = SIDEBAR_BG
+    sidebar.BackgroundColor3 = W.Palette.SidebarBg
     sidebar.BorderSizePixel = 0
     sidebar.ZIndex = 11
     sidebar.Parent = win
+    bindTheme(sidebar, "BackgroundColor3", "SidebarBg")
     W.Sidebar = sidebar
     W:_surface(sidebar)
 
@@ -525,10 +703,11 @@ function NexaUI:CreateWindow(config)
     sideEdge.Name = "Edge"
     sideEdge.Size = UDim2.new(0, 1, 1, 0)
     sideEdge.Position = UDim2.new(1, -1, 0, 0)
-    sideEdge.BackgroundColor3 = BORDER
+    sideEdge.BackgroundColor3 = W.Palette.Border
     sideEdge.BorderSizePixel = 0
     sideEdge.ZIndex = 12
     sideEdge.Parent = sidebar
+    bindTheme(sideEdge, "BackgroundColor3", "Border")
 
     local sideStack = Instance.new("ScrollingFrame")
     sideStack.Name = "Stack"
@@ -536,11 +715,12 @@ function NexaUI:CreateWindow(config)
     sideStack.BackgroundTransparency = 1
     sideStack.BorderSizePixel = 0
     sideStack.ScrollBarThickness = 2
-    sideStack.ScrollBarImageColor3 = BORDER
+    sideStack.ScrollBarImageColor3 = W.Palette.Border
     sideStack.AutomaticCanvasSize = Enum.AutomaticSize.Y
     sideStack.CanvasSize = UDim2.new(0, 0, 0, 0)
     sideStack.ZIndex = 11
     sideStack.Parent = sidebar
+    bindTheme(sideStack, "ScrollBarImageColor3", "Border")
     local sideList = Instance.new("UIListLayout", sideStack)
     sideList.SortOrder = Enum.SortOrder.LayoutOrder
     sideList.Padding = UDim.new(0, 4)
@@ -556,71 +736,78 @@ function NexaUI:CreateWindow(config)
     sideFooter.Name = "ConfigFooter"
     sideFooter.Size = UDim2.new(1, -1, 0, 56)
     sideFooter.Position = UDim2.new(0, 0, 1, -56)
-    sideFooter.BackgroundColor3 = Color3.fromRGB(10, 11, 16)
+    sideFooter.BackgroundColor3 = W.Palette.FooterBg
     sideFooter.BorderSizePixel = 0
     sideFooter.ZIndex = 12
     sideFooter.Parent = sidebar
+    bindTheme(sideFooter, "BackgroundColor3", "FooterBg")
     W:_surface(sideFooter)
     W._sideFooter = sideFooter
 
     local sfEdge = Instance.new("Frame")
     sfEdge.Size = UDim2.new(1, 0, 0, 1)
-    sfEdge.BackgroundColor3 = BORDER
+    sfEdge.BackgroundColor3 = W.Palette.Border
     sfEdge.BorderSizePixel = 0
     sfEdge.ZIndex = 13
     sfEdge.Parent = sideFooter
+    bindTheme(sfEdge, "BackgroundColor3", "Border")
 
     local sfLabel = Instance.new("TextLabel")
     sfLabel.Size = UDim2.new(1, -16, 0, 14)
     sfLabel.Position = UDim2.new(0, 10, 0, 6)
     sfLabel.BackgroundTransparency = 1
     sfLabel.Text = "CFG: " .. W._configName
-    sfLabel.TextColor3 = TXT_FAINT
+    sfLabel.TextColor3 = W.Palette.TxtFaint
     sfLabel.Font = W.CurrentFont
     sfLabel.TextSize = 10
     sfLabel.TextXAlignment = Enum.TextXAlignment.Left
     sfLabel.TextTruncate = Enum.TextTruncate.AtEnd
     sfLabel.ZIndex = 13
     sfLabel.Parent = sideFooter
+    bindTheme(sfLabel, "TextColor3", "TxtFaint")
     W:_registerFont(sfLabel)
     W._cfgLabel = sfLabel
 
     local sfSave = Instance.new("TextButton")
     sfSave.Size = UDim2.new(0.5, -11, 0, 22)
     sfSave.Position = UDim2.new(0, 8, 0, 25)
-    sfSave.BackgroundColor3 = ROW_BG
+    sfSave.BackgroundColor3 = W.Palette.RowBg
     sfSave.Text = "Save"
-    sfSave.TextColor3 = TXT_DIM
+    sfSave.TextColor3 = W.Palette.TxtDim
     sfSave.Font = W.CurrentFont
     sfSave.TextSize = 10
     sfSave.BorderSizePixel = 0
     sfSave.AutoButtonColor = false
     sfSave.ZIndex = 13
     sfSave.Parent = sideFooter
-    Cr(sfSave, 4)
-    Stroke(sfSave, BORDER, 1, 0.3)
+    bindTheme(sfSave, "BackgroundColor3", "RowBg")
+    bindTheme(sfSave, "TextColor3", "TxtDim")
+    bindCorner(sfSave, 4)
+    bindStroke(sfSave, "Border", 1, 0.3)
     W:_registerFont(sfSave)
-    sfSave.MouseEnter:Connect(function() playTween(sfSave, TweenInfo.new(0.1), { BackgroundColor3 = ROW_BG_HOVER, TextColor3 = TXT_PRIMARY }) end)
-    sfSave.MouseLeave:Connect(function() playTween(sfSave, TweenInfo.new(0.1), { BackgroundColor3 = ROW_BG, TextColor3 = TXT_DIM }) end)
+    sfSave.MouseEnter:Connect(function() playTween(sfSave, TweenInfo.new(0.1), { BackgroundColor3 = W.Palette.RowHover, TextColor3 = W.Palette.TxtPrimary }) end)
+    sfSave.MouseLeave:Connect(function() playTween(sfSave, TweenInfo.new(0.1), { BackgroundColor3 = W.Palette.RowBg, TextColor3 = W.Palette.TxtDim }) end)
     sfSave.MouseButton1Click:Connect(function() W:SaveConfig() end)
 
     local sfLoad = Instance.new("TextButton")
     sfLoad.Size = UDim2.new(0.5, -11, 0, 22)
     sfLoad.Position = UDim2.new(0.5, 3, 0, 25)
-    sfLoad.BackgroundColor3 = ROW_BG
+    sfLoad.BackgroundColor3 = W.Palette.RowBg
     sfLoad.Text = "Load"
-    sfLoad.TextColor3 = TXT_DIM
+    sfLoad.TextColor3 = W.Palette.TxtDim
     sfLoad.Font = W.CurrentFont
     sfLoad.TextSize = 10
     sfLoad.BorderSizePixel = 0
     sfLoad.AutoButtonColor = false
     sfLoad.ZIndex = 13
     sfLoad.Parent = sideFooter
-    Cr(sfLoad, 4)
-    Stroke(sfLoad, BORDER, 1, 0.3)
+    bindTheme(sfLoad, "BackgroundColor3", "RowBg")
+    bindTheme(sfLoad, "TextColor3", "TxtDim")
+    bindCorner(sfLoad, 4)
+    bindStroke(sfLoad, "Border", 1, 0.3)
     W:_registerFont(sfLoad)
-    sfLoad.MouseEnter:Connect(function() playTween(sfLoad, TweenInfo.new(0.1), { BackgroundColor3 = ROW_BG_HOVER, TextColor3 = TXT_PRIMARY }) end)
-    sfLoad.MouseLeave:Connect(function() playTween(sfLoad, TweenInfo.new(0.1), { BackgroundColor3 = ROW_BG, TextColor3 = TXT_DIM }) end)
+    sfLoad.MouseEnter:Connect(function() playTween(sfLoad, TweenInfo.new(0.1), { BackgroundColor3 = W.Palette.RowHover, TextColor3 = W.Palette.TxtPrimary }) end)
+    sfLoad.MouseLeave:Connect(function() playTween(sfLoad, TweenInfo.new(0.1), { BackgroundColor3 = W.Palette.RowBg, TextColor3 = W.Palette.TxtDim }) end)
     sfLoad.MouseButton1Click:Connect(function() W:LoadConfig() end)
 
     -- Content holder
@@ -665,7 +852,7 @@ function NexaUI:CreateWindow(config)
     openBtn.Name = "OpenButton"
     openBtn.Size = UDim2.new(0, 44, 0, 44)
     openBtn.Position = UDim2.new(1, -60, 1, -120)
-    openBtn.BackgroundColor3 = TITLE_BG
+    openBtn.BackgroundColor3 = W.Palette.TitleBg
     openBtn.Text = "❖"
     openBtn.TextColor3 = W.CurrentAccent
     openBtn.Font = Enum.Font.GothamBold
@@ -675,12 +862,13 @@ function NexaUI:CreateWindow(config)
     openBtn.ZIndex = 999
     openBtn.Visible = false
     openBtn.Parent = W.ScreenGui
-    Cr(openBtn, 22)
+    bindTheme(openBtn, "BackgroundColor3", "TitleBg")
+    bindCorner(openBtn, 22)
     local openStroke = Stroke(openBtn, W.CurrentAccent, 1.5, 0.25)
     W:_surface(openBtn)
     W:_registerBreath(openStroke, "Color")
     openBtn.MouseButton1Click:Connect(function() W:ToggleUI() end)
-    openBtn.MouseEnter:Connect(function() playTween(openBtn, TweenInfo.new(0.12), { TextColor3 = TXT_PRIMARY }) end)
+    openBtn.MouseEnter:Connect(function() playTween(openBtn, TweenInfo.new(0.12), { TextColor3 = W.Palette.TxtPrimary }) end)
     openBtn.MouseLeave:Connect(function() playTween(openBtn, TweenInfo.new(0.12), { TextColor3 = W.CurrentAccent }) end)
     W.OpenButton = openBtn
     W._openStroke = openStroke
@@ -714,13 +902,14 @@ function NexaUI:CreateWindow(config)
     W.ContextMenu = Instance.new("Frame")
     W.ContextMenu.Size = UDim2.new(0, 182, 0, 0)
     W.ContextMenu.AutomaticSize = Enum.AutomaticSize.Y
-    W.ContextMenu.BackgroundColor3 = TITLE_BG
+    W.ContextMenu.BackgroundColor3 = W.Palette.TitleBg
     W.ContextMenu.BorderSizePixel = 0
     W.ContextMenu.Visible = false
     W.ContextMenu.ZIndex = 700
     W.ContextMenu.Parent = W.ScreenGui
-    Cr(W.ContextMenu, 8)
-    local cmStroke = Stroke(W.ContextMenu, W.CurrentAccent, 1, 0.35)
+    bindTheme(W.ContextMenu, "BackgroundColor3", "TitleBg")
+    bindCorner(W.ContextMenu, 8)
+    local cmStroke = Stroke(W.ContextMenu, W.CurrentAccent, W.Palette.StrokeMult or 1, 0.35)
     W:_registerBreath(cmStroke, "Color")
     W:_surface(W.ContextMenu)
     Instance.new("UIListLayout", W.ContextMenu).Padding = UDim.new(0, 2)
@@ -771,7 +960,7 @@ function NexaUI:CreateWindow(config)
             if opt.Separator then
                 local sep = Instance.new("Frame")
                 sep.Size = UDim2.new(1, 0, 0, 1)
-                sep.BackgroundColor3 = BORDER
+                sep.BackgroundColor3 = W.Palette.Border
                 sep.BorderSizePixel = 0
                 sep.ZIndex = 701
                 sep.Parent = W.ContextMenu
@@ -791,9 +980,9 @@ function NexaUI:CreateWindow(config)
             else
                 local btn = Instance.new("TextButton")
                 btn.Size = UDim2.new(1, 0, 0, 26)
-                btn.BackgroundColor3 = ROW_BG
+                btn.BackgroundColor3 = W.Palette.RowBg
                 btn.Text = "  " .. opt.Label
-                btn.TextColor3 = opt.Color or TXT_PRIMARY
+                btn.TextColor3 = opt.Color or W.Palette.TxtPrimary
                 btn.Font = W.CurrentFont
                 btn.TextSize = 11
                 btn.TextXAlignment = Enum.TextXAlignment.Left
@@ -801,13 +990,13 @@ function NexaUI:CreateWindow(config)
                 btn.AutoButtonColor = false
                 btn.ZIndex = 701
                 btn.Parent = W.ContextMenu
-                Cr(btn, 5)
+                Cr(btn, math.round(5 * (W.Palette.RadiusScale or 1)))
                 W:_registerFont(btn)
                 btn.MouseEnter:Connect(function()
-                    playTween(btn, TweenInfo.new(0.1), { BackgroundColor3 = MixColor(ROW_BG, W.CurrentAccent, 0.22) })
+                    playTween(btn, TweenInfo.new(0.1), { BackgroundColor3 = MixColor(W.Palette.RowBg, W.CurrentAccent, 0.22) })
                 end)
                 btn.MouseLeave:Connect(function()
-                    playTween(btn, TweenInfo.new(0.1), { BackgroundColor3 = ROW_BG })
+                    playTween(btn, TweenInfo.new(0.1), { BackgroundColor3 = W.Palette.RowBg })
                 end)
                 btn.MouseButton1Click:Connect(function()
                     W:HideContextMenu()
@@ -846,16 +1035,17 @@ function NexaUI:CreateWindow(config)
     selPanel.AnchorPoint = Vector2.new(0.5, 0.5)
     selPanel.Position = UDim2.new(0.5, 0, 0.5, 0)
     selPanel.Size = UDim2.new(0, 320, 0, 360)
-    selPanel.BackgroundColor3 = TITLE_BG
+    selPanel.BackgroundColor3 = W.Palette.TitleBg
     selPanel.BorderSizePixel = 0
     selPanel.ZIndex = 601
     selPanel.Visible = false
     selPanel.Parent = W.ScreenGui
-    Cr(selPanel, 10)
+    bindTheme(selPanel, "BackgroundColor3", "TitleBg")
+    bindCorner(selPanel, 10)
     local selPop = Instance.new("UIScale", selPanel)
     selPop.Name = "PopScale"
     selPop.Scale = 1
-    local selStroke = Stroke(selPanel, W.CurrentAccent, 1, 0.35)
+    local selStroke = Stroke(selPanel, W.CurrentAccent, W.Palette.StrokeMult or 1, 0.35)
     W:_registerBreath(selStroke, "Color")
     W:_surface(selPanel)
 
@@ -864,38 +1054,41 @@ function NexaUI:CreateWindow(config)
     selTitle.Position = UDim2.new(0, 14, 0, 6)
     selTitle.BackgroundTransparency = 1
     selTitle.Text = "Select"
-    selTitle.TextColor3 = TXT_PRIMARY
+    selTitle.TextColor3 = W.Palette.TxtPrimary
     selTitle.Font = Enum.Font.GothamBold
     selTitle.TextSize = 13
     selTitle.TextXAlignment = Enum.TextXAlignment.Left
     selTitle.ZIndex = 602
     selTitle.Parent = selPanel
+    bindTheme(selTitle, "TextColor3", "TxtPrimary")
     W:_registerFont(selTitle)
 
     local selClose = Instance.new("TextButton")
     selClose.Size = UDim2.new(0, 26, 0, 26)
     selClose.Position = UDim2.new(1, -34, 0, 9)
-    selClose.BackgroundColor3 = ROW_BG
+    selClose.BackgroundColor3 = W.Palette.RowBg
     selClose.Text = "×"
-    selClose.TextColor3 = TXT_DIM
+    selClose.TextColor3 = W.Palette.TxtDim
     selClose.Font = Enum.Font.GothamBold
     selClose.TextSize = 16
     selClose.AutoButtonColor = false
     selClose.BorderSizePixel = 0
     selClose.ZIndex = 602
     selClose.Parent = selPanel
-    Cr(selClose, 6)
-    selClose.MouseEnter:Connect(function() playTween(selClose, TweenInfo.new(0.1), { TextColor3 = TXT_PRIMARY, BackgroundColor3 = ROW_BG_HOVER }) end)
-    selClose.MouseLeave:Connect(function() playTween(selClose, TweenInfo.new(0.1), { TextColor3 = TXT_DIM, BackgroundColor3 = ROW_BG }) end)
+    bindTheme(selClose, "BackgroundColor3", "RowBg")
+    bindTheme(selClose, "TextColor3", "TxtDim")
+    bindCorner(selClose, 6)
+    selClose.MouseEnter:Connect(function() playTween(selClose, TweenInfo.new(0.1), { TextColor3 = W.Palette.TxtPrimary, BackgroundColor3 = W.Palette.RowHover }) end)
+    selClose.MouseLeave:Connect(function() playTween(selClose, TweenInfo.new(0.1), { TextColor3 = W.Palette.TxtDim, BackgroundColor3 = W.Palette.RowBg }) end)
 
     local selSearch = Instance.new("TextBox")
     selSearch.Size = UDim2.new(1, -28, 0, 30)
     selSearch.Position = UDim2.new(0, 14, 0, 44)
-    selSearch.BackgroundColor3 = INPUT_BG
+    selSearch.BackgroundColor3 = W.Palette.InputBg
     selSearch.Text = ""
     selSearch.PlaceholderText = "Type to filter options..."
-    selSearch.PlaceholderColor3 = TXT_FAINT
-    selSearch.TextColor3 = TXT_PRIMARY
+    selSearch.PlaceholderColor3 = W.Palette.TxtFaint
+    selSearch.TextColor3 = W.Palette.TxtPrimary
     selSearch.Font = W.CurrentFont
     selSearch.TextSize = 12
     selSearch.TextXAlignment = Enum.TextXAlignment.Left
@@ -903,8 +1096,11 @@ function NexaUI:CreateWindow(config)
     selSearch.BorderSizePixel = 0
     selSearch.ZIndex = 602
     selSearch.Parent = selPanel
-    Cr(selSearch, 6)
-    Stroke(selSearch, BORDER, 1, 0.15)
+    bindTheme(selSearch, "BackgroundColor3", "InputBg")
+    bindTheme(selSearch, "PlaceholderColor3", "TxtFaint")
+    bindTheme(selSearch, "TextColor3", "TxtPrimary")
+    bindCorner(selSearch, 6)
+    bindStroke(selSearch, "Border", 1, 0.15)
     local selPad = Instance.new("UIPadding", selSearch)
     selPad.PaddingLeft = UDim.new(0, 10)
     selPad.PaddingRight = UDim.new(0, 10)
@@ -917,11 +1113,12 @@ function NexaUI:CreateWindow(config)
     selScroll.BackgroundTransparency = 1
     selScroll.BorderSizePixel = 0
     selScroll.ScrollBarThickness = 3
-    selScroll.ScrollBarImageColor3 = BORDER
+    selScroll.ScrollBarImageColor3 = W.Palette.Border
     selScroll.ZIndex = 602
     selScroll.Parent = selPanel
     selScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
     selScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+    bindTheme(selScroll, "ScrollBarImageColor3", "Border")
     local selLayout = Instance.new("UIListLayout", selScroll)
     selLayout.SortOrder = Enum.SortOrder.LayoutOrder
     selLayout.Padding = UDim.new(0, 4)
@@ -948,6 +1145,8 @@ function NexaUI:CreateWindow(config)
         for _, b in ipairs(sel.optionBtns) do b:Destroy() end
         sel.optionBtns = {}
         local optH = W.Compact and 36 or 30
+        local optR = math.round(6 * (W.Palette.RadiusScale or 1))
+        local optSw = W.Palette.StrokeMult or 1
 
         local function isSelected(opt)
             local cur = mod:Get()
@@ -961,22 +1160,22 @@ function NexaUI:CreateWindow(config)
             local ob = Instance.new("TextButton")
             ob.Size = UDim2.new(1, -4, 0, optH)
             local selected = isSelected(opt)
-            ob.BackgroundColor3 = selected and EnabledBg(W.CurrentAccent) or ROW_BG
+            ob.BackgroundColor3 = selected and EnabledBg(W.CurrentAccent, W.Palette.RowBg) or W.Palette.RowBg
             ob.Text = ""
             ob.BorderSizePixel = 0
             ob.AutoButtonColor = false
             ob.ZIndex = 603
             ob.LayoutOrder = i
             ob.Parent = sel.scroll
-            Cr(ob, 6)
-            local obStroke = Stroke(ob, selected and W.CurrentAccent or BORDER_SOFT, 1, selected and 0.4 or 0.35)
+            Cr(ob, optR)
+            local obStroke = Stroke(ob, selected and W.CurrentAccent or W.Palette.BorderSoft, optSw, selected and 0.4 or 0.35)
 
             local obTxt = Instance.new("TextLabel")
             obTxt.Size = UDim2.new(1, -34, 1, 0)
             obTxt.Position = UDim2.new(0, 10, 0, 0)
             obTxt.BackgroundTransparency = 1
             obTxt.Text = tostring(opt)
-            obTxt.TextColor3 = selected and Lighten(W.CurrentAccent, 0.45) or TXT_PRIMARY
+            obTxt.TextColor3 = selected and Lighten(W.CurrentAccent, 0.45) or W.Palette.TxtPrimary
             obTxt.Font = W.CurrentFont
             obTxt.TextSize = 12
             obTxt.TextXAlignment = Enum.TextXAlignment.Left
@@ -1001,12 +1200,12 @@ function NexaUI:CreateWindow(config)
 
             ob.MouseEnter:Connect(function()
                 if not isSelected(opt) then
-                    playTween(ob, TweenInfo.new(0.1), { BackgroundColor3 = ROW_BG_HOVER })
+                    playTween(ob, TweenInfo.new(0.1), { BackgroundColor3 = W.Palette.RowHover })
                 end
             end)
             ob.MouseLeave:Connect(function()
                 local sNow = isSelected(opt)
-                playTween(ob, TweenInfo.new(0.12), { BackgroundColor3 = sNow and EnabledBg(W.CurrentAccent) or ROW_BG })
+                playTween(ob, TweenInfo.new(0.12), { BackgroundColor3 = sNow and EnabledBg(W.CurrentAccent, W.Palette.RowBg) or W.Palette.RowBg })
             end)
             ob.MouseButton1Click:Connect(function()
                 if mod._multiSelect then
@@ -1025,10 +1224,10 @@ function NexaUI:CreateWindow(config)
                     pcall(function() mod:Set(nextTbl) end)
                     mod._fromSelector = false
                     local sNow = isSelected(opt)
-                    ob.BackgroundColor3 = sNow and EnabledBg(W.CurrentAccent) or ROW_BG
-                    obStroke.Color = sNow and W.CurrentAccent or BORDER_SOFT
+                    ob.BackgroundColor3 = sNow and EnabledBg(W.CurrentAccent, W.Palette.RowBg) or W.Palette.RowBg
+                    obStroke.Color = sNow and W.CurrentAccent or W.Palette.BorderSoft
                     obStroke.Transparency = sNow and 0.4 or 0.35
-                    obTxt.TextColor3 = sNow and Lighten(W.CurrentAccent, 0.45) or TXT_PRIMARY
+                    obTxt.TextColor3 = sNow and Lighten(W.CurrentAccent, 0.45) or W.Palette.TxtPrimary
                     obCheck.Text = sNow and "✓" or ""
                     if mod._selectCb then task.spawn(mod._selectCb, mod:Get()) end
                 else
@@ -1087,8 +1286,9 @@ function NexaUI:CreateWindow(config)
     W._hudLayout = hudList
 
     local HUD_IGNORED = {
-        Breathing = true, ["Breathing Effect"] = true, Accent = true, Font = true,
-        Notifications = true, FOV = true, ["UI Transparency"] = true, ["UI Scale"] = true,
+        Breathing = true, ["Breathing Effect"] = true, ["Theme Preset"] = true,
+        Accent = true, Font = true, Notifications = true, FOV = true,
+        ["UI Transparency"] = true, ["UI Scale"] = true,
         HUD = true, ["HUD Position"] = true, ["HUD Style"] = true,
         ["HUD Header"] = true, ["HUD Keybind Tags"] = true,
     }
@@ -1192,8 +1392,8 @@ function NexaUI:CreateWindow(config)
 
                 local inner = Instance.new("Frame")
                 inner.Size = UDim2.new(1, 0, 1, 0)
-                inner.BackgroundColor3 = Color3.fromRGB(10, 11, 16)
-                inner.BackgroundTransparency = 0.28
+                inner.BackgroundColor3 = W.Palette.HudBg
+                inner.BackgroundTransparency = 0.25
                 inner.BorderSizePixel = 0
                 inner.ZIndex = 5
                 inner.Parent = exitWrap
@@ -1203,7 +1403,7 @@ function NexaUI:CreateWindow(config)
                 txt.Position = UDim2.new(0, 8, 0, 0)
                 txt.BackgroundTransparency = 1
                 txt.Text = prevName
-                txt.TextColor3 = Color3.fromRGB(242, 244, 248)
+                txt.TextColor3 = W.Palette.TxtPrimary
                 txt.Font = W.CurrentFont
                 txt.TextSize = 11
                 txt.TextXAlignment = isRight and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
@@ -1256,8 +1456,8 @@ function NexaUI:CreateWindow(config)
             inner.Name = "Inner"
             inner.Size = UDim2.new(0, 0, 1, 0)
             inner.AutomaticSize = Enum.AutomaticSize.X
-            inner.BackgroundColor3 = Color3.fromRGB(10, 11, 16)
-            inner.BackgroundTransparency = opts.isHeader and 0.2 or 0.28
+            inner.BackgroundColor3 = W.Palette.HudBg
+            inner.BackgroundTransparency = opts.isHeader and 0.18 or 0.25
             inner.BorderSizePixel = 0
             inner.ZIndex = 5
             inner.Parent = wrap
@@ -1268,7 +1468,7 @@ function NexaUI:CreateWindow(config)
             l.BackgroundTransparency = 1
             l.RichText = true
             l.Text = opts.richText
-            l.TextColor3 = Color3.fromRGB(242, 244, 248)
+            l.TextColor3 = W.Palette.TxtPrimary
             l.Font = W.CurrentFont
             l.TextSize = opts.isHeader and 12 or 11
             l.TextXAlignment = isRight and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
@@ -1444,7 +1644,7 @@ function NexaUI:CreateWindow(config)
     function W:ApplyAccentColor()
         winStroke.Color = W.CurrentAccent
         if W._glowStroke and W._glowStroke.Parent then W._glowStroke.Color = W.CurrentAccent end
-        emblem.BackgroundColor3 = MixColor(TITLE_BG, W.CurrentAccent, 0.18)
+        emblem.BackgroundColor3 = MixColor(W.Palette.TitleBg, W.CurrentAccent, 0.18)
         openBtn.TextColor3 = W.CurrentAccent
         openStroke.Color = W.CurrentAccent
         selStroke.Color = W.CurrentAccent
@@ -1462,9 +1662,9 @@ function NexaUI:CreateWindow(config)
         end
         for _, b in ipairs(W._pageBtns or {}) do
             if b._active then
-                b._label.TextColor3 = TXT_PRIMARY
+                b._label.TextColor3 = W.Palette.TxtPrimary
                 b._icon.TextColor3 = W.CurrentAccent
-                b._frame.BackgroundColor3 = EnabledBg(W.CurrentAccent)
+                b._frame.BackgroundColor3 = EnabledBg(W.CurrentAccent, W.Palette.RowBg)
                 b._bar.BackgroundColor3 = W.CurrentAccent
             end
         end
@@ -1477,6 +1677,99 @@ function NexaUI:CreateWindow(config)
             W:_UpdateHUD()
         end
         if W.BreathingEnabled then W:StopBreathing() W:StartBreathing() end
+    end
+
+    function W:ApplyTheme()
+        local pal = W.Palette
+        if winGrad and winGrad.Parent then
+            winGrad.Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, pal.WinTop),
+                ColorSequenceKeypoint.new(1, pal.WinBot),
+            })
+        end
+        if W._scanlines and W._scanlines.Parent then
+            W._scanlines.Visible = (pal.Scanlines == true)
+        end
+
+        local aliveColors = {}
+        for _, entry in ipairs(W._themeColors) do
+            if entry.obj and entry.obj.Parent then
+                table.insert(aliveColors, entry)
+                local col = pal[entry.role]
+                if col then
+                    pcall(function() entry.obj[entry.prop] = col end)
+                end
+            end
+        end
+        W._themeColors = aliveColors
+
+        local aliveStrokes = {}
+        local mult = pal.StrokeMult or 1
+        for _, entry in ipairs(W._themeStrokes) do
+            if entry.stroke and entry.stroke.Parent then
+                table.insert(aliveStrokes, entry)
+                pcall(function()
+                    entry.stroke.Color = pal[entry.role] or pal.Border
+                    entry.stroke.Thickness = entry.baseThick * mult
+                end)
+            end
+        end
+        W._themeStrokes = aliveStrokes
+        if winStroke and winStroke.Parent then winStroke.Thickness = mult end
+        if emblemStroke and emblemStroke.Parent then emblemStroke.Thickness = mult end
+        if cmStroke and cmStroke.Parent then cmStroke.Thickness = mult end
+        if selStroke and selStroke.Parent then selStroke.Thickness = mult end
+
+        local aliveCorners = {}
+        local rScale = pal.RadiusScale or 1
+        for _, entry in ipairs(W._themeCorners) do
+            if entry.corner and entry.corner.Parent then
+                table.insert(aliveCorners, entry)
+                pcall(function()
+                    entry.corner.CornerRadius = UDim.new(0, math.round(entry.base * rScale))
+                end)
+            end
+        end
+        W._themeCorners = aliveCorners
+
+        for _, b in ipairs(W._pageBtns or {}) do
+            if not b._active then
+                b._frame.BackgroundColor3 = pal.SidebarBg
+                b._label.TextColor3 = pal.TxtDim
+                b._icon.TextColor3 = pal.TxtFaint
+            end
+        end
+
+        W:ApplyAccentColor()
+        W:ApplyFont()
+    end
+
+    function W:SetTheme(name, skipPresetAccentFont)
+        local resolved = resolveThemeName(name)
+        if not resolved then return end
+        W.CurrentThemeName = resolved
+        W.Palette = ThemePresets[resolved]
+        if not skipPresetAccentFont then
+            local pal = W.Palette
+            if pal.Accent and AccentPresets[pal.Accent] then
+                W.CurrentAccentName = pal.Accent
+                W.CurrentAccent = AccentPresets[pal.Accent]
+            end
+            if pal.Font and FontPresets[pal.Font] then
+                W.CurrentFontName = pal.Font
+                W.CurrentFont = FontPresets[pal.Font]
+            end
+            local prevLoad = W._loading
+            W._loading = true
+            if W.Modules["Accent"] and W.Modules["Accent"].Set then
+                pcall(function() W.Modules["Accent"]:Set(W.CurrentAccentName) end)
+            end
+            if W.Modules["Font"] and W.Modules["Font"].Set then
+                pcall(function() W.Modules["Font"]:Set(W.CurrentFontName) end)
+            end
+            W._loading = prevLoad
+        end
+        W:ApplyTheme()
     end
 
     function W:ApplyFont()
@@ -1607,13 +1900,14 @@ function NexaUI:CreateWindow(config)
     local searchPanel = Instance.new("Frame")
     searchPanel.Name = "SearchResults"
     searchPanel.Size = UDim2.new(0, 260, 0, 0)
-    searchPanel.BackgroundColor3 = TITLE_BG
+    searchPanel.BackgroundColor3 = W.Palette.TitleBg
     searchPanel.BorderSizePixel = 0
     searchPanel.ZIndex = 550
     searchPanel.Visible = false
     searchPanel.Parent = W.ScreenGui
-    Cr(searchPanel, 8)
-    local searchPanelStroke = Stroke(searchPanel, W.CurrentAccent, 1, 0.4)
+    bindTheme(searchPanel, "BackgroundColor3", "TitleBg")
+    bindCorner(searchPanel, 8)
+    local searchPanelStroke = Stroke(searchPanel, W.CurrentAccent, W.Palette.StrokeMult or 1, 0.4)
     W:_registerBreath(searchPanelStroke, "Color")
 
     local searchScroll = Instance.new("ScrollingFrame")
@@ -1623,11 +1917,12 @@ function NexaUI:CreateWindow(config)
     searchScroll.BackgroundTransparency = 1
     searchScroll.BorderSizePixel = 0
     searchScroll.ScrollBarThickness = 3
-    searchScroll.ScrollBarImageColor3 = BORDER
+    searchScroll.ScrollBarImageColor3 = W.Palette.Border
     searchScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
     searchScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
     searchScroll.ZIndex = 551
     searchScroll.Parent = searchPanel
+    bindTheme(searchScroll, "ScrollBarImageColor3", "Border")
     local searchScrollLayout = Instance.new("UIListLayout", searchScroll)
     searchScrollLayout.SortOrder = Enum.SortOrder.LayoutOrder
     searchScrollLayout.Padding = UDim.new(0, 4)
@@ -1638,7 +1933,7 @@ function NexaUI:CreateWindow(config)
         if not (row and row.Parent) then return end
         pcall(function()
             local orig = row.BackgroundColor3
-            playTween(row, TweenInfo.new(0.12), { BackgroundColor3 = MixColor(ROW_BG, W.CurrentAccent, 0.35) })
+            playTween(row, TweenInfo.new(0.12), { BackgroundColor3 = MixColor(W.Palette.RowBg, W.CurrentAccent, 0.35) })
             task.delay(0.22, function()
                 if row and row.Parent then
                     playTween(row, TweenInfo.new(0.3), { BackgroundColor3 = orig })
@@ -1669,25 +1964,26 @@ function NexaUI:CreateWindow(config)
             searchPanel.Visible = false
             return
         end
+        local hitR = math.round(5 * (W.Palette.RadiusScale or 1))
         for i, entry in ipairs(hits) do
             local tabName = (W._pages[entry.page] and W._pages[entry.page].name) or ("Tab " .. tostring(entry.page))
             local rb = Instance.new("TextButton")
             rb.Size = UDim2.new(1, -4, 0, 28)
-            rb.BackgroundColor3 = ROW_BG
+            rb.BackgroundColor3 = W.Palette.RowBg
             rb.Text = ""
             rb.BorderSizePixel = 0
             rb.AutoButtonColor = false
             rb.ZIndex = 552
             rb.LayoutOrder = i
             rb.Parent = searchScroll
-            Cr(rb, 5)
+            Cr(rb, hitR)
 
             local nm = Instance.new("TextLabel")
             nm.Size = UDim2.new(0.62, 0, 1, 0)
             nm.Position = UDim2.new(0, 10, 0, 0)
             nm.BackgroundTransparency = 1
             nm.Text = entry.name
-            nm.TextColor3 = TXT_PRIMARY
+            nm.TextColor3 = W.Palette.TxtPrimary
             nm.Font = W.CurrentFont
             nm.TextSize = 11
             nm.TextXAlignment = Enum.TextXAlignment.Left
@@ -1701,7 +1997,7 @@ function NexaUI:CreateWindow(config)
             tb.Position = UDim2.new(0.62, 0, 0, 0)
             tb.BackgroundTransparency = 1
             tb.Text = tabName
-            tb.TextColor3 = TXT_FAINT
+            tb.TextColor3 = W.Palette.TxtFaint
             tb.Font = W.CurrentFont
             tb.TextSize = 10
             tb.TextXAlignment = Enum.TextXAlignment.Right
@@ -1710,8 +2006,8 @@ function NexaUI:CreateWindow(config)
             tb.Parent = rb
             W:_registerFont(tb)
 
-            rb.MouseEnter:Connect(function() playTween(rb, TweenInfo.new(0.1), { BackgroundColor3 = ROW_BG_HOVER }) end)
-            rb.MouseLeave:Connect(function() playTween(rb, TweenInfo.new(0.12), { BackgroundColor3 = ROW_BG }) end)
+            rb.MouseEnter:Connect(function() playTween(rb, TweenInfo.new(0.1), { BackgroundColor3 = W.Palette.RowHover }) end)
+            rb.MouseLeave:Connect(function() playTween(rb, TweenInfo.new(0.12), { BackgroundColor3 = W.Palette.RowBg }) end)
             rb.MouseButton1Click:Connect(function()
                 W:showPage(entry.page)
                 searchBox.Text = ""
@@ -1786,13 +2082,13 @@ function NexaUI:CreateWindow(config)
                 if i == idx then
                     btn._bar.BackgroundColor3 = W.CurrentAccent
                     btn._bar.Visible = true
-                    playTween(btn._frame, TweenInfo.new(0.15), { BackgroundColor3 = EnabledBg(W.CurrentAccent) })
-                    playTween(btn._label, TweenInfo.new(0.15), { TextColor3 = TXT_PRIMARY })
+                    playTween(btn._frame, TweenInfo.new(0.15), { BackgroundColor3 = EnabledBg(W.CurrentAccent, W.Palette.RowBg) })
+                    playTween(btn._label, TweenInfo.new(0.15), { TextColor3 = W.Palette.TxtPrimary })
                     playTween(btn._icon, TweenInfo.new(0.15), { TextColor3 = W.CurrentAccent })
                 else
-                    playTween(btn._frame, TweenInfo.new(0.15), { BackgroundColor3 = SIDEBAR_BG })
-                    playTween(btn._label, TweenInfo.new(0.15), { TextColor3 = TXT_DIM })
-                    playTween(btn._icon, TweenInfo.new(0.15), { TextColor3 = TXT_FAINT })
+                    playTween(btn._frame, TweenInfo.new(0.15), { BackgroundColor3 = W.Palette.SidebarBg })
+                    playTween(btn._label, TweenInfo.new(0.15), { TextColor3 = W.Palette.TxtDim })
+                    playTween(btn._icon, TweenInfo.new(0.15), { TextColor3 = W.Palette.TxtFaint })
                     btn._bar.Visible = false
                 end
             end
@@ -1879,20 +2175,20 @@ function NexaUI:CreateWindow(config)
 
         local sbtn = Instance.new("TextButton")
         sbtn.Size = UDim2.new(1, 0, 0, 34)
-        sbtn.BackgroundColor3 = SIDEBAR_BG
+        sbtn.BackgroundColor3 = W.Palette.SidebarBg
         sbtn.Text = ""
         sbtn.BorderSizePixel = 0
         sbtn.AutoButtonColor = false
         sbtn.ZIndex = 12
         sbtn.LayoutOrder = pageIdx
         sbtn.Parent = sideStack
-        Cr(sbtn, 6)
+        bindCorner(sbtn, 6)
 
         local sicon = Instance.new("TextLabel")
         sicon.Size = UDim2.new(0, 32, 1, 0)
         sicon.BackgroundTransparency = 1
         sicon.Text = tabConfig.Icon
-        sicon.TextColor3 = TXT_FAINT
+        sicon.TextColor3 = W.Palette.TxtFaint
         sicon.Font = W.CurrentFont
         sicon.TextSize = 14
         sicon.ZIndex = 13
@@ -1904,7 +2200,7 @@ function NexaUI:CreateWindow(config)
         slbl.Position = UDim2.new(0, 32, 0, 0)
         slbl.BackgroundTransparency = 1
         slbl.Text = tabConfig.Name
-        slbl.TextColor3 = TXT_DIM
+        slbl.TextColor3 = W.Palette.TxtDim
         slbl.Font = W.CurrentFont
         slbl.TextSize = 12
         slbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -1921,7 +2217,7 @@ function NexaUI:CreateWindow(config)
         sbar.Visible = false
         sbar.ZIndex = 13
         sbar.Parent = sbtn
-        Cr(sbar, 2)
+        bindCorner(sbar, 2)
         W:_registerBreath(sbar, "BackgroundColor3")
 
         local sdot = Instance.new("Frame")
@@ -1932,7 +2228,7 @@ function NexaUI:CreateWindow(config)
         sdot.Visible = false
         sdot.ZIndex = 13
         sdot.Parent = sbtn
-        Cr(sdot, 3)
+        bindCorner(sdot, 3)
 
         local btnRec = { _frame = sbtn, _label = slbl, _icon = sicon, _bar = sbar, _active = false }
         table.insert(W._pageBtns, btnRec)
@@ -1940,12 +2236,12 @@ function NexaUI:CreateWindow(config)
         sbtn.MouseButton1Click:Connect(function() W:showPage(pageIdx) end)
         sbtn.MouseEnter:Connect(function()
             if not btnRec._active then
-                playTween(sbtn, TweenInfo.new(0.12), { BackgroundColor3 = ROW_BG })
+                playTween(sbtn, TweenInfo.new(0.12), { BackgroundColor3 = W.Palette.RowBg })
             end
         end)
         sbtn.MouseLeave:Connect(function()
             if not btnRec._active then
-                playTween(sbtn, TweenInfo.new(0.12), { BackgroundColor3 = SIDEBAR_BG })
+                playTween(sbtn, TweenInfo.new(0.12), { BackgroundColor3 = W.Palette.SidebarBg })
             end
         end)
 
@@ -1956,12 +2252,13 @@ function NexaUI:CreateWindow(config)
         page.BackgroundTransparency = 1
         page.BorderSizePixel = 0
         page.ScrollBarThickness = 3
-        page.ScrollBarImageColor3 = BORDER
+        page.ScrollBarImageColor3 = W.Palette.Border
         page.ZIndex = 11
         page.Visible = false
         page.Parent = content
         page.AutomaticCanvasSize = Enum.AutomaticSize.Y
         page.CanvasSize = UDim2.new(0, 0, 0, 0)
+        bindTheme(page, "ScrollBarImageColor3", "Border")
 
         local pad = Instance.new("UIPadding", page)
         pad.PaddingTop = UDim.new(0, 12)
@@ -1997,6 +2294,7 @@ function NexaUI:CreateWindow(config)
                 row.AutomaticSize = Enum.AutomaticSize.Y
                 row.BackgroundTransparency = 1
                 row.BorderSizePixel = 0
+                row.ZIndex = 11
                 row.Parent = page
                 local rowLayout = Instance.new("UIListLayout", row)
                 rowLayout.FillDirection = Enum.FillDirection.Horizontal
@@ -2039,6 +2337,7 @@ function NexaUI:CreateWindow(config)
                 last.AutomaticSize = Enum.AutomaticSize.Y
                 last.BackgroundTransparency = 1
                 last.BorderSizePixel = 0
+                last.ZIndex = 11
                 last.Parent = page
                 last.LayoutOrder = nextOrder()
                 local rowLayout = Instance.new("UIListLayout", last)
@@ -2053,19 +2352,21 @@ function NexaUI:CreateWindow(config)
             card.Name = "Card_" .. tostring(name)
             card.Size = (perRow == 1) and UDim2.new(1, 0, 0, 0) or UDim2.new(0.5, -4, 0, 0)
             card.AutomaticSize = Enum.AutomaticSize.Y
-            card.BackgroundColor3 = CARD_BG
+            card.BackgroundColor3 = W.Palette.CardBg
             card.BorderSizePixel = 0
+            card.ZIndex = 11
             card.LayoutOrder = #last:GetChildren()
             card.Parent = last
-            Cr(card, 8)
-            local cardStroke = Stroke(card, BORDER, 1, 0.25)
+            bindTheme(card, "BackgroundColor3", "CardBg")
+            bindCorner(card, 8)
+            local cardStroke = bindStroke(card, "Border", 1, 0.2)
             W:_surface(card)
 
             card.MouseEnter:Connect(function()
-                playTween(cardStroke, TweenInfo.new(0.14), { Color = W.CurrentAccent, Transparency = 0.5 })
+                playTween(cardStroke, TweenInfo.new(0.14), { Color = W.CurrentAccent, Transparency = 0.45 })
             end)
             card.MouseLeave:Connect(function()
-                playTween(cardStroke, TweenInfo.new(0.18), { Color = BORDER, Transparency = 0.25 })
+                playTween(cardStroke, TweenInfo.new(0.18), { Color = W.Palette.Border, Transparency = 0.2 })
             end)
 
             local cardPad = Instance.new("UIPadding", card)
@@ -2081,19 +2382,20 @@ function NexaUI:CreateWindow(config)
             local head = Instance.new("Frame")
             head.Size = UDim2.new(1, 0, 0, 24)
             head.BackgroundTransparency = 1
+            head.ZIndex = 12
             head.LayoutOrder = -100
             head.Parent = card
 
             local hicWrap = Instance.new("Frame")
             hicWrap.Size = UDim2.new(0, 22, 0, 22)
             hicWrap.Position = UDim2.new(0, 0, 0.5, -11)
-            hicWrap.BackgroundColor3 = MixColor(CARD_BG, W.CurrentAccent, 0.16)
+            hicWrap.BackgroundColor3 = MixColor(W.Palette.CardBg, W.CurrentAccent, 0.16)
             hicWrap.BorderSizePixel = 0
             hicWrap.ZIndex = 12
             hicWrap.Parent = head
-            Cr(hicWrap, 5)
+            bindCorner(hicWrap, 5)
             table.insert(W._updaters, function()
-                hicWrap.BackgroundColor3 = MixColor(CARD_BG, W.CurrentAccent, 0.16)
+                hicWrap.BackgroundColor3 = MixColor(W.Palette.CardBg, W.CurrentAccent, 0.16)
             end)
 
             local hic = Instance.new("TextLabel")
@@ -2113,21 +2415,24 @@ function NexaUI:CreateWindow(config)
             hname.Position = UDim2.new(0, 28, 0, 0)
             hname.BackgroundTransparency = 1
             hname.Text = tostring(name)
-            hname.TextColor3 = TXT_PRIMARY
+            hname.TextColor3 = W.Palette.TxtPrimary
             hname.Font = Enum.Font.GothamBold
             hname.TextSize = 12
             hname.TextXAlignment = Enum.TextXAlignment.Left
             hname.TextTruncate = Enum.TextTruncate.AtEnd
             hname.ZIndex = 12
             hname.Parent = head
+            bindTheme(hname, "TextColor3", "TxtPrimary")
             W:_registerFont(hname)
 
             local hdiv = Instance.new("Frame")
             hdiv.Size = UDim2.new(1, 0, 0, 1)
-            hdiv.BackgroundColor3 = BORDER_SOFT
+            hdiv.BackgroundColor3 = W.Palette.BorderSoft
             hdiv.BorderSizePixel = 0
+            hdiv.ZIndex = 12
             hdiv.LayoutOrder = -99
             hdiv.Parent = card
+            bindTheme(hdiv, "BackgroundColor3", "BorderSoft")
 
             table.insert(pageRec.cards, card)
 
@@ -2171,11 +2476,12 @@ function NexaUI:CreateWindow(config)
         function T:CreateDivider()
             local d = Instance.new("Frame")
             d.Size = UDim2.new(1, 0, 0, 1)
-            d.BackgroundColor3 = BORDER_SOFT
+            d.BackgroundColor3 = self._w.Palette.BorderSoft
             d.BorderSizePixel = 0
             d.ZIndex = 11
             d.Parent = self._list
             d.LayoutOrder = nextOrder()
+            bindTheme(d, "BackgroundColor3", "BorderSoft")
             return self
         end
 
@@ -2232,18 +2538,19 @@ function NexaUI:CreateWindow(config)
         function T:CreateToggle(opts)
             local state = opts.Default or false
             local cb = opts.Callback
+            local pal = self._w.Palette
             local row = Instance.new("TextButton")
             row.Name = "Mod_" .. opts.Name
             row.Size = UDim2.new(1, 0, 0, rowHeight())
-            row.BackgroundColor3 = state and EnabledBg(self._w.CurrentAccent) or ROW_BG
+            row.BackgroundColor3 = state and EnabledBg(self._w.CurrentAccent, pal.RowBg) or pal.RowBg
             row.Text = ""
             row.BorderSizePixel = 0
             row.AutoButtonColor = false
             row.ZIndex = 11
             row.Parent = self._list
             row.LayoutOrder = nextOrder()
-            Cr(row, 6)
-            local rowStroke = Stroke(row, state and self._w.CurrentAccent or BORDER_SOFT, 1, state and 0.6 or 0.45)
+            bindCorner(row, 6)
+            local rowStroke = Stroke(row, state and self._w.CurrentAccent or pal.BorderSoft, pal.StrokeMult or 1, state and 0.6 or 0.45)
             self._w:_surface(row)
             self._w:_registerSearch(row, opts.Name, self._pageIdx)
 
@@ -2252,7 +2559,7 @@ function NexaUI:CreateWindow(config)
             lbl.Position = UDim2.new(0, 12, 0, 0)
             lbl.BackgroundTransparency = 1
             lbl.Text = opts.Name
-            lbl.TextColor3 = state and TXT_PRIMARY or TXT_DIM
+            lbl.TextColor3 = state and pal.TxtPrimary or pal.TxtDim
             lbl.Font = self._w.CurrentFont
             lbl.TextSize = 12
             lbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -2264,52 +2571,56 @@ function NexaUI:CreateWindow(config)
             local kbBadge = Instance.new("Frame")
             kbBadge.Size = UDim2.new(0, 34, 0, 16)
             kbBadge.Position = UDim2.new(1, -82, 0.5, -8)
-            kbBadge.BackgroundColor3 = INPUT_BG
+            kbBadge.BackgroundColor3 = pal.InputBg
             kbBadge.BorderSizePixel = 0
             kbBadge.Visible = false
             kbBadge.ZIndex = 12
             kbBadge.Parent = row
-            Cr(kbBadge, 4)
-            Stroke(kbBadge, BORDER, 1, 0.25)
+            bindTheme(kbBadge, "BackgroundColor3", "InputBg")
+            bindCorner(kbBadge, 4)
+            bindStroke(kbBadge, "Border", 1, 0.25)
 
             local kbBadgeText = Instance.new("TextLabel")
             kbBadgeText.Size = UDim2.new(1, 0, 1, 0)
             kbBadgeText.BackgroundTransparency = 1
             kbBadgeText.Text = ""
-            kbBadgeText.TextColor3 = TXT_FAINT
+            kbBadgeText.TextColor3 = pal.TxtFaint
             kbBadgeText.Font = Enum.Font.Code
             kbBadgeText.TextSize = 9
             kbBadgeText.ZIndex = 13
             kbBadgeText.Parent = kbBadge
+            bindTheme(kbBadgeText, "TextColor3", "TxtFaint")
 
             local sw = Instance.new("Frame")
             sw.Name = "Switch"
             sw.Size = UDim2.new(0, 30, 0, 16)
             sw.Position = UDim2.new(1, -40, 0.5, -8)
-            sw.BackgroundColor3 = state and self._w.CurrentAccent or Color3.fromRGB(40, 42, 54)
+            sw.BackgroundColor3 = state and self._w.CurrentAccent or pal.Border
             sw.BorderSizePixel = 0
             sw.ZIndex = 12
             sw.Parent = row
-            Cr(sw, 8)
+            bindCorner(sw, 8)
 
             local kb = Instance.new("Frame")
             kb.Name = "Knob"
             kb.Size = UDim2.new(0, 12, 0, 12)
             kb.Position = state and UDim2.new(0, 16, 0.5, -6) or UDim2.new(0, 2, 0.5, -6)
-            kb.BackgroundColor3 = state and Color3.new(1, 1, 1) or Color3.fromRGB(190, 194, 208)
+            kb.BackgroundColor3 = state and Color3.new(1, 1, 1) or pal.TxtDim
             kb.BorderSizePixel = 0
             kb.ZIndex = 13
             kb.Parent = sw
-            Cr(kb, 6)
+            bindCorner(kb, 6)
 
             local function update(animate)
-                local tRow = state and EnabledBg(self._w.CurrentAccent) or ROW_BG
-                local tStroke = state and self._w.CurrentAccent or BORDER_SOFT
+                local pNow = self._w.Palette
+                local tRow = state and EnabledBg(self._w.CurrentAccent, pNow.RowBg) or pNow.RowBg
+                local tStroke = state and self._w.CurrentAccent or pNow.BorderSoft
                 local tStrokeTr = state and 0.6 or 0.45
-                local tLbl = state and TXT_PRIMARY or TXT_DIM
-                local tSw = state and self._w.CurrentAccent or Color3.fromRGB(40, 42, 54)
+                local tLbl = state and pNow.TxtPrimary or pNow.TxtDim
+                local tSw = state and self._w.CurrentAccent or pNow.Border
                 local tKbPos = state and UDim2.new(0, 16, 0.5, -6) or UDim2.new(0, 2, 0.5, -6)
-                local tKb = state and Color3.new(1, 1, 1) or Color3.fromRGB(190, 194, 208)
+                local tKb = state and Color3.new(1, 1, 1) or pNow.TxtDim
+                rowStroke.Thickness = pNow.StrokeMult or 1
                 if animate == false then
                     row.BackgroundColor3 = tRow
                     rowStroke.Color = tStroke
@@ -2360,12 +2671,13 @@ function NexaUI:CreateWindow(config)
             end)
             row.MouseEnter:Connect(function()
                 if not state then
-                    playTween(row, TweenInfo.new(0.11), { BackgroundColor3 = ROW_BG_HOVER })
+                    playTween(row, TweenInfo.new(0.11), { BackgroundColor3 = self._w.Palette.RowHover })
                 end
             end)
             row.MouseLeave:Connect(function()
+                local pNow = self._w.Palette
                 playTween(row, TweenInfo.new(0.12), {
-                    BackgroundColor3 = state and EnabledBg(self._w.CurrentAccent) or ROW_BG
+                    BackgroundColor3 = state and EnabledBg(self._w.CurrentAccent, pNow.RowBg) or pNow.RowBg
                 })
             end)
 
@@ -2377,18 +2689,20 @@ function NexaUI:CreateWindow(config)
 
         function T:CreateButton(opts)
             local cb = opts.Callback
+            local pal = self._w.Palette
             local row = Instance.new("TextButton")
             row.Name = "Btn_" .. opts.Name
             row.Size = UDim2.new(1, 0, 0, rowHeight())
-            row.BackgroundColor3 = ROW_BG
+            row.BackgroundColor3 = pal.RowBg
             row.Text = ""
             row.BorderSizePixel = 0
             row.AutoButtonColor = false
             row.ZIndex = 11
             row.Parent = self._list
             row.LayoutOrder = nextOrder()
-            Cr(row, 6)
-            local rowStroke = Stroke(row, BORDER_SOFT, 1, 0.45)
+            bindTheme(row, "BackgroundColor3", "RowBg")
+            bindCorner(row, 6)
+            local rowStroke = bindStroke(row, "BorderSoft", 1, 0.45)
             self._w:_surface(row)
             self._w:_registerSearch(row, opts.Name, self._pageIdx)
 
@@ -2397,13 +2711,14 @@ function NexaUI:CreateWindow(config)
             l.Position = UDim2.new(0, 12, 0, 0)
             l.BackgroundTransparency = 1
             l.Text = opts.Name
-            l.TextColor3 = TXT_PRIMARY
+            l.TextColor3 = pal.TxtPrimary
             l.Font = self._w.CurrentFont
             l.TextSize = 12
             l.TextXAlignment = Enum.TextXAlignment.Left
             l.TextTruncate = Enum.TextTruncate.AtEnd
             l.ZIndex = 12
             l.Parent = row
+            bindTheme(l, "TextColor3", "TxtPrimary")
             self._w:_registerFont(l)
 
             local arr = Instance.new("TextLabel")
@@ -2411,27 +2726,28 @@ function NexaUI:CreateWindow(config)
             arr.Position = UDim2.new(1, -24, 0, 0)
             arr.BackgroundTransparency = 1
             arr.Text = "→"
-            arr.TextColor3 = TXT_FAINT
+            arr.TextColor3 = pal.TxtFaint
             arr.Font = Enum.Font.GothamBold
             arr.TextSize = 12
             arr.ZIndex = 12
             arr.Parent = row
+            bindTheme(arr, "TextColor3", "TxtFaint")
 
             row.MouseEnter:Connect(function()
-                playTween(row, TweenInfo.new(0.11), { BackgroundColor3 = ROW_BG_HOVER })
+                playTween(row, TweenInfo.new(0.11), { BackgroundColor3 = self._w.Palette.RowHover })
                 playTween(arr, TweenInfo.new(0.11), { Position = UDim2.new(1, -21, 0, 0), TextColor3 = self._w.CurrentAccent })
             end)
             row.MouseLeave:Connect(function()
-                playTween(row, TweenInfo.new(0.12), { BackgroundColor3 = ROW_BG })
-                playTween(arr, TweenInfo.new(0.12), { Position = UDim2.new(1, -24, 0, 0), TextColor3 = TXT_FAINT })
+                playTween(row, TweenInfo.new(0.12), { BackgroundColor3 = self._w.Palette.RowBg })
+                playTween(arr, TweenInfo.new(0.12), { Position = UDim2.new(1, -24, 0, 0), TextColor3 = self._w.Palette.TxtFaint })
             end)
             row.MouseButton1Click:Connect(function()
-                playTween(row, TweenInfo.new(0.08), { BackgroundColor3 = EnabledBg(self._w.CurrentAccent) })
+                playTween(row, TweenInfo.new(0.08), { BackgroundColor3 = EnabledBg(self._w.CurrentAccent, self._w.Palette.RowBg) })
                 playTween(rowStroke, TweenInfo.new(0.08), { Color = self._w.CurrentAccent, Transparency = 0.4 })
                 task.delay(0.12, function()
                     if row and row.Parent then
-                        playTween(row, TweenInfo.new(0.14), { BackgroundColor3 = ROW_BG })
-                        playTween(rowStroke, TweenInfo.new(0.14), { Color = BORDER_SOFT, Transparency = 0.45 })
+                        playTween(row, TweenInfo.new(0.14), { BackgroundColor3 = self._w.Palette.RowBg })
+                        playTween(rowStroke, TweenInfo.new(0.14), { Color = self._w.Palette.BorderSoft, Transparency = 0.45 })
                     end
                 end)
                 if cb then task.spawn(cb) end
@@ -2445,17 +2761,19 @@ function NexaUI:CreateWindow(config)
             local suffix = opts.Suffix or ""
             local val = opts.Default or min
             local cb = opts.Callback
+            local pal = self._w.Palette
 
             local row = Instance.new("Frame")
             row.Name = "Sld_" .. opts.Name
             row.Size = UDim2.new(1, 0, 0, 52)
-            row.BackgroundColor3 = ROW_BG
+            row.BackgroundColor3 = pal.RowBg
             row.BorderSizePixel = 0
             row.ZIndex = 11
             row.Parent = self._list
             row.LayoutOrder = nextOrder()
-            Cr(row, 6)
-            Stroke(row, BORDER_SOFT, 1, 0.45)
+            bindTheme(row, "BackgroundColor3", "RowBg")
+            bindCorner(row, 6)
+            bindStroke(row, "BorderSoft", 1, 0.45)
             self._w:_surface(row)
             self._w:_registerSearch(row, opts.Name, self._pageIdx)
 
@@ -2464,13 +2782,14 @@ function NexaUI:CreateWindow(config)
             lbl.Position = UDim2.new(0, 12, 0, 6)
             lbl.BackgroundTransparency = 1
             lbl.Text = opts.Name
-            lbl.TextColor3 = TXT_DIM
+            lbl.TextColor3 = pal.TxtDim
             lbl.Font = self._w.CurrentFont
             lbl.TextSize = 12
             lbl.TextXAlignment = Enum.TextXAlignment.Left
             lbl.TextTruncate = Enum.TextTruncate.AtEnd
             lbl.ZIndex = 12
             lbl.Parent = row
+            bindTheme(lbl, "TextColor3", "TxtDim")
             self._w:_registerFont(lbl)
 
             local vBox = Instance.new("TextBox")
@@ -2489,11 +2808,12 @@ function NexaUI:CreateWindow(config)
             local track = Instance.new("Frame")
             track.Size = UDim2.new(1, -24, 0, 5)
             track.Position = UDim2.new(0, 12, 0, 34)
-            track.BackgroundColor3 = BORDER
+            track.BackgroundColor3 = pal.Border
             track.BorderSizePixel = 0
             track.ZIndex = 12
             track.Parent = row
-            Cr(track, 3)
+            bindTheme(track, "BackgroundColor3", "Border")
+            bindCorner(track, 3)
 
             local pct = (max > min) and ((val - min) / (max - min)) or 0
             local fill = Instance.new("Frame")
@@ -2502,7 +2822,7 @@ function NexaUI:CreateWindow(config)
             fill.BorderSizePixel = 0
             fill.ZIndex = 12
             fill.Parent = track
-            Cr(fill, 3)
+            bindCorner(fill, 3)
 
             local handle = Instance.new("TextButton")
             handle.Size = UDim2.new(0, 13, 0, 13)
@@ -2513,7 +2833,7 @@ function NexaUI:CreateWindow(config)
             handle.AutoButtonColor = false
             handle.ZIndex = 13
             handle.Parent = track
-            Cr(handle, 7)
+            bindCorner(handle, 7)
             local hStroke = Stroke(handle, self._w.CurrentAccent, 2, 0)
 
             table.insert(self._w._updaters, function()
@@ -2610,6 +2930,7 @@ function NexaUI:CreateWindow(config)
                 end
             end
             local cb = opts.Callback
+            local pal = self._w.Palette
 
             local function formatDisplay()
                 if multi then
@@ -2623,15 +2944,16 @@ function NexaUI:CreateWindow(config)
             local row = Instance.new("TextButton")
             row.Name = "Sel_" .. opts.Name
             row.Size = UDim2.new(1, 0, 0, rowHeight())
-            row.BackgroundColor3 = ROW_BG
+            row.BackgroundColor3 = pal.RowBg
             row.Text = ""
             row.BorderSizePixel = 0
             row.AutoButtonColor = false
             row.ZIndex = 11
             row.Parent = self._list
             row.LayoutOrder = nextOrder()
-            Cr(row, 6)
-            Stroke(row, BORDER_SOFT, 1, 0.45)
+            bindTheme(row, "BackgroundColor3", "RowBg")
+            bindCorner(row, 6)
+            bindStroke(row, "BorderSoft", 1, 0.45)
             self._w:_surface(row)
             self._w:_registerSearch(row, opts.Name, self._pageIdx)
 
@@ -2640,13 +2962,14 @@ function NexaUI:CreateWindow(config)
             nl.Position = UDim2.new(0, 12, 0, 0)
             nl.BackgroundTransparency = 1
             nl.Text = opts.Name
-            nl.TextColor3 = TXT_DIM
+            nl.TextColor3 = pal.TxtDim
             nl.Font = self._w.CurrentFont
             nl.TextSize = 12
             nl.TextXAlignment = Enum.TextXAlignment.Left
             nl.TextTruncate = Enum.TextTruncate.AtEnd
             nl.ZIndex = 12
             nl.Parent = row
+            bindTheme(nl, "TextColor3", "TxtDim")
             self._w:_registerFont(nl)
 
             local disp = Instance.new("TextLabel")
@@ -2654,13 +2977,14 @@ function NexaUI:CreateWindow(config)
             disp.Position = UDim2.new(0.48, 0, 0, 0)
             disp.BackgroundTransparency = 1
             disp.Text = formatDisplay()
-            disp.TextColor3 = TXT_PRIMARY
+            disp.TextColor3 = pal.TxtPrimary
             disp.Font = self._w.CurrentFont
             disp.TextSize = 11
             disp.TextXAlignment = Enum.TextXAlignment.Right
             disp.TextTruncate = Enum.TextTruncate.AtEnd
             disp.ZIndex = 12
             disp.Parent = row
+            bindTheme(disp, "TextColor3", "TxtPrimary")
             self._w:_registerFont(disp)
 
             local chev = Instance.new("TextLabel")
@@ -2676,11 +3000,11 @@ function NexaUI:CreateWindow(config)
             table.insert(self._w._accentTexts, chev)
 
             row.MouseEnter:Connect(function()
-                playTween(row, TweenInfo.new(0.11), { BackgroundColor3 = ROW_BG_HOVER })
+                playTween(row, TweenInfo.new(0.11), { BackgroundColor3 = self._w.Palette.RowHover })
                 playTween(chev, TweenInfo.new(0.11), { Position = UDim2.new(1, -17, 0, 0) })
             end)
             row.MouseLeave:Connect(function()
-                playTween(row, TweenInfo.new(0.12), { BackgroundColor3 = ROW_BG })
+                playTween(row, TweenInfo.new(0.12), { BackgroundColor3 = self._w.Palette.RowBg })
                 playTween(chev, TweenInfo.new(0.12), { Position = UDim2.new(1, -20, 0, 0) })
             end)
 
@@ -2720,19 +3044,21 @@ function NexaUI:CreateWindow(config)
             if typeof(current) == "EnumItem" then current = current.Name end
             local cb = opts.Callback
             local listening = false
+            local pal = self._w.Palette
 
             local row = Instance.new("TextButton")
             row.Name = "Key_" .. opts.Name
             row.Size = UDim2.new(1, 0, 0, rowHeight())
-            row.BackgroundColor3 = ROW_BG
+            row.BackgroundColor3 = pal.RowBg
             row.Text = ""
             row.BorderSizePixel = 0
             row.AutoButtonColor = false
             row.ZIndex = 11
             row.Parent = self._list
             row.LayoutOrder = nextOrder()
-            Cr(row, 6)
-            Stroke(row, BORDER_SOFT, 1, 0.45)
+            bindTheme(row, "BackgroundColor3", "RowBg")
+            bindCorner(row, 6)
+            bindStroke(row, "BorderSoft", 1, 0.45)
             self._w:_surface(row)
             self._w:_registerSearch(row, opts.Name, self._pageIdx)
 
@@ -2741,33 +3067,36 @@ function NexaUI:CreateWindow(config)
             nl.Position = UDim2.new(0, 12, 0, 0)
             nl.BackgroundTransparency = 1
             nl.Text = opts.Name
-            nl.TextColor3 = TXT_DIM
+            nl.TextColor3 = pal.TxtDim
             nl.Font = self._w.CurrentFont
             nl.TextSize = 12
             nl.TextXAlignment = Enum.TextXAlignment.Left
             nl.ZIndex = 12
             nl.Parent = row
+            bindTheme(nl, "TextColor3", "TxtDim")
             self._w:_registerFont(nl)
 
             local chip = Instance.new("Frame")
             chip.Size = UDim2.new(0, 68, 0, 20)
             chip.Position = UDim2.new(1, -78, 0.5, -10)
-            chip.BackgroundColor3 = INPUT_BG
+            chip.BackgroundColor3 = pal.InputBg
             chip.BorderSizePixel = 0
             chip.ZIndex = 12
             chip.Parent = row
-            Cr(chip, 4)
-            local chipStroke = Stroke(chip, BORDER, 1, 0.2)
+            bindTheme(chip, "BackgroundColor3", "InputBg")
+            bindCorner(chip, 4)
+            local chipStroke = bindStroke(chip, "Border", 1, 0.2)
 
             local chipTxt = Instance.new("TextLabel")
             chipTxt.Size = UDim2.new(1, 0, 1, 0)
             chipTxt.BackgroundTransparency = 1
             chipTxt.Text = current
-            chipTxt.TextColor3 = TXT_PRIMARY
+            chipTxt.TextColor3 = pal.TxtPrimary
             chipTxt.Font = Enum.Font.Code
             chipTxt.TextSize = 10
             chipTxt.ZIndex = 13
             chipTxt.Parent = chip
+            bindTheme(chipTxt, "TextColor3", "TxtPrimary")
 
             row.MouseButton1Click:Connect(function()
                 listening = true
@@ -2779,7 +3108,7 @@ function NexaUI:CreateWindow(config)
                 if input.UserInputType ~= Enum.UserInputType.Keyboard then return end
                 if listening then
                     listening = false
-                    chipStroke.Color = BORDER
+                    chipStroke.Color = self._w.Palette.Border
                     if input.KeyCode == Enum.KeyCode.Escape then
                         chipTxt.Text = current
                         return
@@ -2813,18 +3142,20 @@ function NexaUI:CreateWindow(config)
             local h, s, v = Color3.toHSV(current)
             local cb = opts.Callback
             local open = false
+            local pal = self._w.Palette
 
             local wrap = Instance.new("Frame")
             wrap.Name = "Col_" .. opts.Name
             wrap.Size = UDim2.new(1, 0, 0, rowHeight())
             wrap.AutomaticSize = Enum.AutomaticSize.Y
-            wrap.BackgroundColor3 = ROW_BG
+            wrap.BackgroundColor3 = pal.RowBg
             wrap.BorderSizePixel = 0
             wrap.ZIndex = 11
             wrap.Parent = self._list
             wrap.LayoutOrder = nextOrder()
-            Cr(wrap, 6)
-            Stroke(wrap, BORDER_SOFT, 1, 0.45)
+            bindTheme(wrap, "BackgroundColor3", "RowBg")
+            bindCorner(wrap, 6)
+            bindStroke(wrap, "BorderSoft", 1, 0.45)
             self._w:_surface(wrap)
             self._w:_registerSearch(wrap, opts.Name, self._pageIdx)
 
@@ -2840,12 +3171,13 @@ function NexaUI:CreateWindow(config)
             nl.Position = UDim2.new(0, 12, 0, 0)
             nl.BackgroundTransparency = 1
             nl.Text = opts.Name
-            nl.TextColor3 = TXT_DIM
+            nl.TextColor3 = pal.TxtDim
             nl.Font = self._w.CurrentFont
             nl.TextSize = 12
             nl.TextXAlignment = Enum.TextXAlignment.Left
             nl.ZIndex = 12
             nl.Parent = headBtn
+            bindTheme(nl, "TextColor3", "TxtDim")
             self._w:_registerFont(nl)
 
             local hexLbl = Instance.new("TextLabel")
@@ -2853,12 +3185,13 @@ function NexaUI:CreateWindow(config)
             hexLbl.Position = UDim2.new(1, -90, 0, 0)
             hexLbl.BackgroundTransparency = 1
             hexLbl.Text = ColorToHex(current)
-            hexLbl.TextColor3 = TXT_FAINT
+            hexLbl.TextColor3 = pal.TxtFaint
             hexLbl.Font = Enum.Font.Code
             hexLbl.TextSize = 10
             hexLbl.TextXAlignment = Enum.TextXAlignment.Right
             hexLbl.ZIndex = 12
             hexLbl.Parent = headBtn
+            bindTheme(hexLbl, "TextColor3", "TxtFaint")
 
             local swatch = Instance.new("Frame")
             swatch.Size = UDim2.new(0, 22, 0, 14)
@@ -2867,7 +3200,7 @@ function NexaUI:CreateWindow(config)
             swatch.BorderSizePixel = 0
             swatch.ZIndex = 12
             swatch.Parent = headBtn
-            Cr(swatch, 4)
+            bindCorner(swatch, 4)
             Stroke(swatch, Color3.new(1, 1, 1), 1, 0.75)
 
             local body = Instance.new("Frame")
@@ -2881,13 +3214,13 @@ function NexaUI:CreateWindow(config)
             local svBox = Instance.new("TextButton")
             svBox.Size = UDim2.new(1, -40, 0, 92)
             svBox.Position = UDim2.new(0, 10, 0, 4)
-            svBox.BackgroundColor3 = Color3.fromHSV(h, 1, 1)
+            svBox.BackgroundColor3 = Color3.new(1, 1, 1)
             svBox.Text = ""
             svBox.AutoButtonColor = false
             svBox.BorderSizePixel = 0
             svBox.ZIndex = 13
             svBox.Parent = body
-            Cr(svBox, 4)
+            bindCorner(svBox, 4)
 
             local whiteGrad = Instance.new("UIGradient", svBox)
             whiteGrad.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromHSV(h, 1, 1))
@@ -2901,7 +3234,7 @@ function NexaUI:CreateWindow(config)
             hueBar.BorderSizePixel = 0
             hueBar.ZIndex = 13
             hueBar.Parent = body
-            Cr(hueBar, 4)
+            bindCorner(hueBar, 4)
             local hueGrad = Instance.new("UIGradient", hueBar)
             hueGrad.Rotation = 90
             hueGrad.Color = ColorSequence.new({
@@ -2982,7 +3315,7 @@ function NexaUI:CreateWindow(config)
             l.AutomaticSize = Enum.AutomaticSize.Y
             l.BackgroundTransparency = 1
             l.Text = opts.Text or opts.Name or ""
-            l.TextColor3 = opts.Color or TXT_FAINT
+            l.TextColor3 = opts.Color or self._w.Palette.TxtFaint
             l.Font = self._w.CurrentFont
             l.TextSize = 11
             l.TextXAlignment = Enum.TextXAlignment.Left
@@ -2990,43 +3323,48 @@ function NexaUI:CreateWindow(config)
             l.ZIndex = 11
             l.Parent = self._list
             l.LayoutOrder = nextOrder()
+            if not opts.Color then bindTheme(l, "TextColor3", "TxtFaint") end
             self._w:_registerFont(l)
             return self
         end
 
         function T:CreateInput(opts)
             local cb = opts.Callback
+            local pal = self._w.Palette
             local frame = Instance.new("Frame")
             frame.Size = UDim2.new(1, 0, 0, rowHeight())
-            frame.BackgroundColor3 = INPUT_BG
+            frame.BackgroundColor3 = pal.InputBg
             frame.BorderSizePixel = 0
             frame.ZIndex = 11
             frame.Parent = self._list
             frame.LayoutOrder = nextOrder()
-            Cr(frame, 6)
+            bindTheme(frame, "BackgroundColor3", "InputBg")
+            bindCorner(frame, 6)
             self._w:_surface(frame)
             self._w:_registerSearch(frame, opts.Name or "Input", self._pageIdx)
-            local border = Stroke(frame, BORDER, 1, 0.15)
+            local border = bindStroke(frame, "Border", 1, 0.15)
 
             local box = Instance.new("TextBox")
             box.Size = UDim2.new(1, -24, 1, 0)
             box.Position = UDim2.new(0, 12, 0, 0)
             box.BackgroundTransparency = 1
             box.PlaceholderText = opts.PlaceholderText or opts.Name or ""
-            box.PlaceholderColor3 = TXT_FAINT
+            box.PlaceholderColor3 = pal.TxtFaint
             box.Text = opts.Default or ""
-            box.TextColor3 = TXT_PRIMARY
+            box.TextColor3 = pal.TxtPrimary
             box.Font = self._w.CurrentFont
             box.TextSize = 12
             box.TextXAlignment = Enum.TextXAlignment.Left
             box.ClearTextOnFocus = opts.ClearOnFocus == true
             box.ZIndex = 12
             box.Parent = frame
+            bindTheme(box, "PlaceholderColor3", "TxtFaint")
+            bindTheme(box, "TextColor3", "TxtPrimary")
             self._w:_registerFont(box)
 
             box.Focused:Connect(function() playTween(border, TweenInfo.new(0.12), { Color = self._w.CurrentAccent, Transparency = 0.1 }) end)
             box.FocusLost:Connect(function()
-                playTween(border, TweenInfo.new(0.15), { Color = BORDER, Transparency = 0.15 })
+                playTween(border, TweenInfo.new(0.15), { Color = self._w.Palette.Border, Transparency = 0.15 })
                 if cb then task.spawn(cb, box.Text) end
             end)
             return {
@@ -3037,16 +3375,18 @@ function NexaUI:CreateWindow(config)
         end
 
         function T:CreateParagraph(opts)
+            local pal = self._w.Palette
             local frame = Instance.new("Frame")
             frame.Size = UDim2.new(1, 0, 0, 0)
             frame.AutomaticSize = Enum.AutomaticSize.Y
-            frame.BackgroundColor3 = ROW_BG
+            frame.BackgroundColor3 = pal.RowBg
             frame.BorderSizePixel = 0
             frame.ZIndex = 11
             frame.Parent = self._list
             frame.LayoutOrder = nextOrder()
-            Cr(frame, 6)
-            Stroke(frame, BORDER_SOFT, 1, 0.45)
+            bindTheme(frame, "BackgroundColor3", "RowBg")
+            bindCorner(frame, 6)
+            bindStroke(frame, "BorderSoft", 1, 0.45)
             self._w:_surface(frame)
 
             local p = Instance.new("UIPadding", frame)
@@ -3074,13 +3414,14 @@ function NexaUI:CreateWindow(config)
             cl.Position = UDim2.new(0, 0, 0, 20)
             cl.BackgroundTransparency = 1
             cl.Text = opts.Content or ""
-            cl.TextColor3 = TXT_DIM
+            cl.TextColor3 = pal.TxtDim
             cl.Font = self._w.CurrentFont
             cl.TextSize = 11
             cl.TextXAlignment = Enum.TextXAlignment.Left
             cl.TextWrapped = true
             cl.ZIndex = 12
             cl.Parent = frame
+            bindTheme(cl, "TextColor3", "TxtDim")
             self._w:_registerFont(cl)
 
             return {
@@ -3169,8 +3510,8 @@ function NexaUI:CreateWindow(config)
             fr.ClipsDescendants = true
             fr.ZIndex = 900
             fr.Parent = W.ScreenGui
-            Cr(fr, 8)
-            Stroke(fr, colors.bar, 1, 0.45)
+            Cr(fr, math.round(8 * (W.Palette.RadiusScale or 1)))
+            Stroke(fr, colors.bar, W.Palette.StrokeMult or 1, 0.45)
             W:_surface(fr)
 
             local bar = Instance.new("Frame")
@@ -3180,14 +3521,14 @@ function NexaUI:CreateWindow(config)
             bar.BorderSizePixel = 0
             bar.ZIndex = 901
             bar.Parent = fr
-            Cr(bar, 2)
+            Cr(bar, math.round(2 * (W.Palette.RadiusScale or 1)))
 
             local tt = Instance.new("TextLabel")
             tt.Size = UDim2.new(1, -24, 0, 18)
             tt.Position = UDim2.new(0, 16, 0, 7)
             tt.BackgroundTransparency = 1
             tt.Text = opts.Title
-            tt.TextColor3 = TXT_PRIMARY
+            tt.TextColor3 = W.Palette.TxtPrimary
             tt.Font = Enum.Font.GothamBold
             tt.TextSize = 12
             tt.TextXAlignment = Enum.TextXAlignment.Left
@@ -3200,7 +3541,7 @@ function NexaUI:CreateWindow(config)
             ct.Position = UDim2.new(0, 16, 0, 26)
             ct.BackgroundTransparency = 1
             ct.Text = opts.Content
-            ct.TextColor3 = TXT_DIM
+            ct.TextColor3 = W.Palette.TxtDim
             ct.Font = W.CurrentFont
             ct.TextSize = 11
             ct.TextWrapped = true
@@ -3279,6 +3620,7 @@ function NexaUI:CreateWindow(config)
                     end
                 end
             end
+            cfg._ThemeName = self.CurrentThemeName
             cfg._AccentName = self.CurrentAccentName
             cfg._FontName = self.CurrentFontName
             cfg._NotifPos = self.CurrentNotifPos
@@ -3333,17 +3675,30 @@ function NexaUI:CreateWindow(config)
                 end
             end
         end)
-        self._loading = false
+        if data._ThemeName and resolveThemeName(data._ThemeName) then
+            local resolvedTheme = resolveThemeName(data._ThemeName)
+            self:SetTheme(resolvedTheme, true)
+            if self.Modules["Theme Preset"] and self.Modules["Theme Preset"].Set then
+                pcall(function() self.Modules["Theme Preset"]:Set(resolvedTheme) end)
+            end
+        end
         if data._AccentName and AccentPresets[data._AccentName] then
             self.CurrentAccentName = data._AccentName
             self.CurrentAccent = AccentPresets[self.CurrentAccentName]
             self:ApplyAccentColor()
+            if self.Modules["Accent"] and self.Modules["Accent"].Set then
+                pcall(function() self.Modules["Accent"]:Set(self.CurrentAccentName) end)
+            end
         end
         if data._FontName and FontPresets[data._FontName] then
             self.CurrentFontName = data._FontName
             self.CurrentFont = FontPresets[self.CurrentFontName]
             self:ApplyFont()
+            if self.Modules["Font"] and self.Modules["Font"].Set then
+                pcall(function() self.Modules["Font"]:Set(self.CurrentFontName) end)
+            end
         end
+        self._loading = false
         if data._NotifPos then self.CurrentNotifPos = data._NotifPos self:layoutNotifs(true) end
         if data._HUDPosition then self:SetHUDPosition(data._HUDPosition) end
         if data._HUDStyle then self:SetHUDStyle(data._HUDStyle) end
@@ -3478,6 +3833,19 @@ function NexaUI:CreateWindow(config)
         W._themeBtnRec = W._pageBtns[1]
     end
     ThemeTab:CreateSection("APPEARANCE")
+    ThemeTab:CreateDropdown({
+        Name = "Theme Preset",
+        Options = ThemeNames,
+        Default = W.CurrentThemeName,
+        Callback = function(v)
+            if not resolveThemeName(v) then return end
+            W:SetTheme(v, false)
+            if not W._loading then
+                W:Notify({ Title = "Theme", Content = "Preset: " .. v, Type = "info", Duration = 2 })
+            end
+        end
+    })
+
     ThemeTab:CreateToggle({
         Name = "Breathing Effect",
         Default = W.BreathingEnabled,
