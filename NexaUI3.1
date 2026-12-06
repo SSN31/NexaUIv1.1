@@ -10,7 +10,7 @@
       SetConfigName / ShowChangelog / Destroy / Toggle
 
     v3.1 notes:
-      - Resolution-based auto scaling + smart compact mode with Auto Responsive toggle
+      - Resolution-based automatic scaling (full PC UI preserved across all screen sizes)
       - Config Manager: custom config names, selector, save/overwrite, delete, active indicator
       - Frost snowfall, Rain particle atmosphere, Sakura & Obsidian themes, Background FX selector
       - Animation performance controls (Full / Reduced / Off)
@@ -26,9 +26,9 @@ NexaUI.Changelog = {
         Tag = "Latest",
         Sections = {
             { Title = "Responsive Behaviour", Items = {
-                "Resolution-based automatic scaling across phones, tablets, and ultrawide displays",
-                "Smart compact layout adjustments for narrow viewports",
-                "Auto Responsive toggle in Theme tab to lock manual scale & layout",
+                "Resolution-based automatic scaling keeps the exact PC UI proportional across phones, tablets, and desktops",
+                "Consistent 164px sidebar, titlebar, and 2-column card layout on every device",
+                "Auto Responsive toggle in Theme tab to lock manual UI Scale",
             }},
             { Title = "Configuration Manager", Items = {
                 "Create custom config names and switch active profiles cleanly",
@@ -351,12 +351,7 @@ function NexaUI:CreateWindow(config)
 
     W.UIOpen = true
     W.ToggleAnimating = false
-    do
-        local cam0 = Workspace.CurrentCamera
-        local vs0 = cam0 and cam0.ViewportSize or Vector2.new(1024, 640)
-        local touchOnly0 = UIS.TouchEnabled and not UIS.MouseEnabled
-        W.Compact = W.AutoResponsive and ((vs0.X < 720) or (vs0.Y < 480) or (touchOnly0 and vs0.X < 900)) or false
-    end
+    W.Compact = false
     W.Modules = {}
     W.Keybinds = {}
     W.ActiveNotifs = {}
@@ -469,7 +464,7 @@ function NexaUI:CreateWindow(config)
     end
 
     local function rowHeight()
-        return W.Compact and 38 or 32
+        return 32
     end
 
     local function registerRowHeight(obj)
@@ -642,7 +637,7 @@ function NexaUI:CreateWindow(config)
     W.WindowScale = winScale
 
     local winConstraint = Instance.new("UISizeConstraint", win)
-    winConstraint.MinSize = Vector2.new(280, 260)
+    winConstraint.MinSize = Vector2.new(700, 464)
 
     -- Titlebar (48px)
     local titlebar = Instance.new("Frame")
@@ -751,7 +746,7 @@ function NexaUI:CreateWindow(config)
     searchBox.Position = UDim2.new(0, 26, 0, 0)
     searchBox.BackgroundTransparency = 1
     searchBox.Text = ""
-    searchBox.PlaceholderText = isTouchDevice and "Search..." or "Search modules... (Ctrl+K)"
+    searchBox.PlaceholderText = "Search modules... (Ctrl+K)"
     searchBox.PlaceholderColor3 = W.Palette.TxtFaint
     searchBox.TextColor3 = W.Palette.TxtPrimary
     searchBox.Font = W.CurrentFont
@@ -814,7 +809,7 @@ function NexaUI:CreateWindow(config)
     end)
     hideBtn.MouseButton1Click:Connect(function() W:ToggleUI() end)
 
-    -- Sidebar (164px desktop, 54px compact)
+    -- Sidebar (164px)
     local sidebar = Instance.new("Frame")
     sidebar.Name = "Sidebar"
     sidebar.Size = UDim2.new(0, 164, 1, -48)
@@ -1289,7 +1284,7 @@ function NexaUI:CreateWindow(config)
         sel.search.Text = ""
         for _, b in ipairs(sel.optionBtns) do b:Destroy() end
         sel.optionBtns = {}
-        local optH = W.Compact and 36 or 30
+        local optH = 30
         local optR = math.round(6 * (W.Palette.RadiusScale or 1))
         local optSw = W.Palette.StrokeMult or 1
 
@@ -1390,7 +1385,7 @@ function NexaUI:CreateWindow(config)
         selPanel.Visible = true
         local cam = Workspace.CurrentCamera
         local vs = cam and cam.ViewportSize or Vector2.new(1024, 640)
-        selPanel.Size = UDim2.new(0, math.min(320, vs.X * 0.9), 0, math.clamp(vs.Y * 0.72, 230, 390))
+        selPanel.Size = UDim2.new(0, math.min(320, math.max(240, vs.X - 24)), 0, math.clamp(vs.Y * 0.72, 220, 390))
         selPop.Scale = 0.95
         playTween(selPop, TweenInfo.new(0.15, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
         playTween(selCatcher, TweenInfo.new(0.14), { BackgroundTransparency = 0.55 })
@@ -2359,95 +2354,54 @@ function NexaUI:CreateWindow(config)
         W:_applySearch()
     end
 
-    -- Responsive Layout (resolution-based scale + portrait & landscape compact mode)
+    -- Responsive Scaling (keeps the exact PC 700x464 UI layout across all resolutions)
     function W:applyResponsive()
         local cam = Workspace.CurrentCamera
         local vs = cam and cam.ViewportSize or Vector2.new(1024, 640)
-        local touchOnly = UIS.TouchEnabled and not UIS.MouseEnabled
-        local compact = false
         local autoScale = 1
 
         if W.AutoResponsive then
-            compact = (vs.X < 720) or (vs.Y < 480) or (touchOnly and vs.X < 900)
-            if vs.X < 420 then
-                autoScale = math.clamp(vs.X / 420, 0.84, 0.97)
-            elseif vs.X >= 1920 then
-                autoScale = math.clamp(1 + (vs.X - 1920) / 3840, 1.06, 1.18)
+            local fitScale = math.min((vs.X - 24) / 700, (vs.Y - 24) / 464)
+            if fitScale < 1 then
+                autoScale = math.clamp(fitScale, 0.42, 1)
+            elseif vs.X >= 1920 and vs.Y >= 1080 then
+                autoScale = math.min(fitScale, math.clamp(1 + (vs.X - 1920) / 3840, 1.05, 1.18))
             end
         end
 
-        W.Compact = compact
+        W.Compact = false
         W.AutoScale = autoScale
         local combinedScale = W.UIScaleVal * W.AutoScale
         if W.WindowScale then W.WindowScale.Scale = combinedScale end
-        if W.HUDScale then W.HUDScale.Scale = combinedScale end
-
-        local rh = rowHeight()
-        local aliveRows = {}
-        for _, r in ipairs(W._rowSized or {}) do
-            if r and r.Parent then
-                table.insert(aliveRows, r)
-                r.Size = UDim2.new(1, 0, 0, rh)
-            end
+        if W.HUDScale then
+            local hudAuto = W.AutoResponsive and math.clamp(autoScale, 0.72, 1.18) or 1
+            W.HUDScale.Scale = W.UIScaleVal * hudAuto
         end
-        W._rowSized = aliveRows
 
-        if compact then
-            local targetW = math.clamp(math.round(vs.X * 0.94), 280, 560)
-            local targetH = math.clamp(math.round(vs.Y * 0.84), 260, 520)
-            win.Size = UDim2.new(0, targetW, 0, targetH)
-            titleLbl.Visible = false
-            subLbl.Visible = false
-            searchWrap.Position = UDim2.new(0, 48, 0.5, -15)
-            searchWrap.Size = UDim2.new(1, -100, 0, 30)
-            searchBox.PlaceholderText = "Search..."
+        win.Size = UDim2.new(0, 700, 0, 464)
+        titleLbl.Visible = true
+        subLbl.Visible = true
+        searchWrap.Position = UDim2.new(0, 206, 0.5, -15)
+        searchWrap.Size = UDim2.new(1, -264, 0, 30)
+        searchBox.PlaceholderText = "Search modules... (Ctrl+K)"
 
-            sidebar.Size = UDim2.new(0, 56, 1, -48)
-            content.Size = UDim2.new(1, -56, 1, -48)
-            content.Position = UDim2.new(0, 56, 0, 48)
-            if W._sideFooter then
-                W._sideFooter.Visible = true
-                W._sideFooter.Size = UDim2.new(1, -1, 0, 58)
-                W._sideFooter.Position = UDim2.new(0, 0, 1, -58)
-            end
-            sfLabel.Visible = false
-            sfSave.Size = UDim2.new(1, -10, 0, 22)
-            sfSave.Position = UDim2.new(0, 5, 0, 6)
-            sfLoad.Size = UDim2.new(1, -10, 0, 22)
-            sfLoad.Position = UDim2.new(0, 5, 0, 31)
-            sideStack.Size = UDim2.new(1, -1, 1, -58)
-            for _, b in ipairs(W._pageBtns or {}) do
-                b._label.Visible = false
-                b._frame.Size = UDim2.new(1, 0, 0, 38)
-            end
-        else
-            local targetW = math.min(700, math.max(340, math.round(vs.X - 24)))
-            local targetH = math.min(464, math.max(300, math.round(vs.Y - 24)))
-            win.Size = UDim2.new(0, targetW, 0, targetH)
-            titleLbl.Visible = true
-            subLbl.Visible = true
-            searchWrap.Position = UDim2.new(0, 206, 0.5, -15)
-            searchWrap.Size = UDim2.new(1, -264, 0, 30)
-            searchBox.PlaceholderText = isTouchDevice and "Search..." or "Search modules... (Ctrl+K)"
-
-            sidebar.Size = UDim2.new(0, 164, 1, -48)
-            content.Size = UDim2.new(1, -164, 1, -48)
-            content.Position = UDim2.new(0, 164, 0, 48)
-            if W._sideFooter then
-                W._sideFooter.Visible = true
-                W._sideFooter.Size = UDim2.new(1, -1, 0, 56)
-                W._sideFooter.Position = UDim2.new(0, 0, 1, -56)
-            end
-            sfLabel.Visible = true
-            sfSave.Size = UDim2.new(0.5, -11, 0, 22)
-            sfSave.Position = UDim2.new(0, 8, 0, 25)
-            sfLoad.Size = UDim2.new(0.5, -11, 0, 22)
-            sfLoad.Position = UDim2.new(0.5, 3, 0, 25)
-            sideStack.Size = UDim2.new(1, -1, 1, -56)
-            for _, b in ipairs(W._pageBtns or {}) do
-                b._label.Visible = true
-                b._frame.Size = UDim2.new(1, 0, 0, 34)
-            end
+        sidebar.Size = UDim2.new(0, 164, 1, -48)
+        content.Size = UDim2.new(1, -164, 1, -48)
+        content.Position = UDim2.new(0, 164, 0, 48)
+        if W._sideFooter then
+            W._sideFooter.Visible = true
+            W._sideFooter.Size = UDim2.new(1, -1, 0, 56)
+            W._sideFooter.Position = UDim2.new(0, 0, 1, -56)
+        end
+        sfLabel.Visible = true
+        sfSave.Size = UDim2.new(0.5, -11, 0, 22)
+        sfSave.Position = UDim2.new(0, 8, 0, 25)
+        sfLoad.Size = UDim2.new(0.5, -11, 0, 22)
+        sfLoad.Position = UDim2.new(0.5, 3, 0, 25)
+        sideStack.Size = UDim2.new(1, -1, 1, -56)
+        for _, b in ipairs(W._pageBtns or {}) do
+            b._label.Visible = true
+            b._frame.Size = UDim2.new(1, 0, 0, 34)
         end
 
         -- keep floating reopen button inside viewport on orientation change
@@ -2461,9 +2415,6 @@ function NexaUI:CreateWindow(config)
             end
         end
 
-        for _, pg in ipairs(W._pages) do
-            if pg.relayout then pcall(pg.relayout) end
-        end
         W:layoutNotifs(false)
         pcall(function()
             if W._searchPanel and W._searchPanel.Visible then W:_refreshSearchResults() end
@@ -2617,7 +2568,7 @@ function NexaUI:CreateWindow(config)
         local pageRec = W._pages[#W._pages]
 
         local function relayoutCards()
-            local perRow = W.Compact and 1 or 2
+            local perRow = 2
             for _, c in ipairs(pageRec.cards) do c.Parent = nil end
             for _, r in ipairs(pageRec.cardRows) do r:Destroy() end
             pageRec.cardRows = {}
@@ -2640,7 +2591,7 @@ function NexaUI:CreateWindow(config)
                 for k = 1, perRow do
                     local card = pageRec.cards[i]
                     if not card then break end
-                    card.Size = (perRow == 1) and UDim2.new(1, 0, 0, 0) or UDim2.new(0.5, -4, 0, 0)
+                    card.Size = UDim2.new(0.5, -4, 0, 0)
                     card.LayoutOrder = k
                     card.Parent = row
                     i += 1
@@ -2653,7 +2604,7 @@ function NexaUI:CreateWindow(config)
         function T:CreateCard(name, icon)
             icon = icon or "▸"
             local last = pageRec.cardRows[#pageRec.cardRows]
-            local perRow = W.Compact and 1 or 2
+            local perRow = 2
             if last then
                 if #last:GetChildren() - 1 >= perRow then
                     last = nil
@@ -2685,7 +2636,7 @@ function NexaUI:CreateWindow(config)
 
             local card = Instance.new("Frame")
             card.Name = "Card_" .. tostring(name)
-            card.Size = (perRow == 1) and UDim2.new(1, 0, 0, 0) or UDim2.new(0.5, -4, 0, 0)
+            card.Size = UDim2.new(0.5, -4, 0, 0)
             card.AutomaticSize = Enum.AutomaticSize.Y
             card.BackgroundColor3 = W.Palette.CardBg
             card.BorderSizePixel = 0
@@ -4267,7 +4218,7 @@ function NexaUI:CreateWindow(config)
         panel.Name = "ChangelogModal"
         panel.AnchorPoint = Vector2.new(0.5, 0.5)
         panel.Position = UDim2.new(0.5, 0, 0.5, 0)
-        panel.Size = UDim2.new(0, math.min(440, vs.X * 0.92), 0, math.clamp(vs.Y * 0.76, 260, 420))
+        panel.Size = UDim2.new(0, math.min(440, math.max(260, vs.X - 24)), 0, math.clamp(vs.Y * 0.76, 220, 420))
         panel.BackgroundColor3 = W.Palette.TitleBg
         panel.BorderSizePixel = 0
         panel.ZIndex = 651
@@ -4738,7 +4689,10 @@ function NexaUI:CreateWindow(config)
             W.UIScaleVal = v / 100
             local s = W.UIScaleVal * (W.AutoScale or 1)
             if W.WindowScale then W.WindowScale.Scale = s end
-            if W.HUDScale then W.HUDScale.Scale = s end
+            if W.HUDScale then
+                local hudAuto = W.AutoResponsive and math.clamp(W.AutoScale or 1, 0.72, 1.18) or 1
+                W.HUDScale.Scale = W.UIScaleVal * hudAuto
+            end
         end
     })
 
