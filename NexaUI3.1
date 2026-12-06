@@ -1,25 +1,52 @@
 --[[
-    NexaUI v3.0
+    NexaUI v3.1
     Sidebar + 2-col card layout, searchable selector, arraylist hud, keybind badges, color picker.
-    Drop-in compatible with v1/v2 scripts:
+    Drop-in compatible with v1/v2/v3 scripts:
       CreateWindow / CreateTab / CreateCard / CreateSection / CreateDivider /
       CreateToggle / CreateButton / CreateSlider / CreateDropdown / CreateLabel /
       CreateInput / CreateParagraph / CreateColorPicker / CreateKeybind /
       Window.Modules[name]:Get() / :Set(v, silent) /
-      NexaUI:Notify / SaveConfig / LoadConfig / SetConfigName / Destroy / Toggle
+      NexaUI:Notify / SaveConfig / LoadConfig / DeleteConfig / ListConfigs /
+      SetConfigName / ShowChangelog / Destroy / Toggle
 
-    v3.0 notes:
-      - Reworked dark palette + gradients, top search bar (Ctrl+K), sidebar save/load footer
-      - Toggle rows show bound [KEY] badges inline; sliders support Step, Suffix, and click-to-type
-      - Added CreateColorPicker (HSV + hex), CreateKeybind, and MultiSelect dropdowns
-      - HUD arraylist now has 0px gap connected lines, Full Outline / Top + Side / Minimal styles,
-        4 corner positions, and slide-left / slide-right tweens on toggle
-      - Fixed HUD label leak on rebuild, hover state desync, and overlapping tweens
+    v3.1 notes:
+      - Resolution-based auto scaling + smart compact mode with Auto Responsive toggle
+      - Config Manager: custom config names, selector, save/overwrite, delete, active indicator
+      - Frost snowfall, Rain particle atmosphere, Sakura & Obsidian themes, Background FX selector
+      - Animation performance controls (Full / Reduced / Off)
+      - Automatic update notification & interactive Changelog modal
 --]]
 
 local NexaUI = {}
 NexaUI.__index = NexaUI
-NexaUI.Version = "3.0"
+NexaUI.Version = "3.1"
+NexaUI.Changelog = {
+    {
+        Version = "v3.1",
+        Tag = "Latest",
+        Sections = {
+            { Title = "Responsive Behaviour", Items = {
+                "Resolution-based automatic scaling across phones, tablets, and ultrawide displays",
+                "Smart compact layout adjustments for narrow viewports",
+                "Auto Responsive toggle in Theme tab to lock manual scale & layout",
+            }},
+            { Title = "Configuration Manager", Items = {
+                "Create custom config names and switch active profiles cleanly",
+                "Select any saved configuration to load, overwrite, or delete",
+                "Clear ACTIVE indicator in both sidebar footer and Config Manager",
+            }},
+            { Title = "Visual Polish & Themes", Items = {
+                "Frost theme with slow winter snowfall & Rain theme with ambient rain streaks",
+                "Added Sakura & Obsidian themes plus a custom Background FX override",
+                "Animation performance controls (Full / Reduced / Off) for smoother FPS",
+            }},
+            { Title = "User Communication", Items = {
+                "Automatic update notification on version changes",
+                "In-window Changelog modal highlighting what's new",
+            }},
+        }
+    }
+}
 
 local RS = game:GetService("RunService")
 local PS = game:GetService("Players")
@@ -53,6 +80,8 @@ local FontNames = {"Gotham", "Code", "RobotoMono", "Ubuntu", "SourceSans", "Arca
 local NotifPositions = {"Top-Right", "Top-Left", "Top-Center", "Bottom-Right", "Bottom-Left", "Bottom-Center"}
 local HUDPositions = {"Top-Right", "Top-Left", "Bottom-Right", "Bottom-Left"}
 local HUDStyles = {"Straight Line", "Full Outline", "Top + Side", "Minimal"}
+local BackgroundEffects = {"Auto", "None", "Snowfall", "Rain", "Embers"}
+local AnimationModes = {"Full", "Reduced", "Off"}
 
 local ThemePresets = {
     Default = {
@@ -65,7 +94,7 @@ local ThemePresets = {
         Border = Color3.fromRGB(46, 50, 66), BorderSoft = Color3.fromRGB(36, 39, 52),
         TxtPrimary = Color3.fromRGB(240, 242, 248), TxtDim = Color3.fromRGB(162, 167, 184),
         TxtFaint = Color3.fromRGB(108, 113, 130),
-        RadiusScale = 1, StrokeMult = 1, Scanlines = false,
+        RadiusScale = 1, StrokeMult = 1, Scanlines = false, Effect = "none",
     },
     Strawberry = {
         Accent = "Pink", Font = "Gotham",
@@ -77,7 +106,7 @@ local ThemePresets = {
         Border = Color3.fromRGB(92, 45, 65), BorderSoft = Color3.fromRGB(71, 34, 50),
         TxtPrimary = Color3.fromRGB(255, 241, 245), TxtDim = Color3.fromRGB(226, 169, 185),
         TxtFaint = Color3.fromRGB(168, 111, 128),
-        RadiusScale = 1.25, StrokeMult = 1, Scanlines = false,
+        RadiusScale = 1.25, StrokeMult = 1, Scanlines = false, Effect = "none",
     },
     Pixel = {
         Accent = "Green", Font = "Code",
@@ -89,7 +118,7 @@ local ThemePresets = {
         Border = Color3.fromRGB(62, 76, 122), BorderSoft = Color3.fromRGB(45, 55, 92),
         TxtPrimary = Color3.fromRGB(236, 255, 242), TxtDim = Color3.fromRGB(155, 179, 204),
         TxtFaint = Color3.fromRGB(100, 118, 153),
-        RadiusScale = 0, StrokeMult = 2, Scanlines = true,
+        RadiusScale = 0, StrokeMult = 2, Scanlines = true, Effect = "none",
     },
     Matcha = {
         Accent = "Green", Font = "Ubuntu",
@@ -101,7 +130,7 @@ local ThemePresets = {
         Border = Color3.fromRGB(49, 74, 59), BorderSoft = Color3.fromRGB(37, 57, 45),
         TxtPrimary = Color3.fromRGB(239, 246, 237), TxtDim = Color3.fromRGB(166, 191, 169),
         TxtFaint = Color3.fromRGB(107, 133, 112),
-        RadiusScale = 1, StrokeMult = 1, Scanlines = false,
+        RadiusScale = 1, StrokeMult = 1, Scanlines = false, Effect = "none",
     },
     Vapor = {
         Accent = "Cyan", Font = "Gotham",
@@ -113,7 +142,7 @@ local ThemePresets = {
         Border = Color3.fromRGB(79, 53, 125), BorderSoft = Color3.fromRGB(59, 39, 97),
         TxtPrimary = Color3.fromRGB(246, 239, 255), TxtDim = Color3.fromRGB(194, 174, 230),
         TxtFaint = Color3.fromRGB(131, 110, 168),
-        RadiusScale = 1, StrokeMult = 1, Scanlines = false,
+        RadiusScale = 1, StrokeMult = 1, Scanlines = false, Effect = "none",
     },
     ["Amber CRT"] = {
         Accent = "Gold", Font = "RobotoMono",
@@ -125,22 +154,58 @@ local ThemePresets = {
         Border = Color3.fromRGB(74, 63, 34), BorderSoft = Color3.fromRGB(56, 47, 25),
         TxtPrimary = Color3.fromRGB(255, 239, 199), TxtDim = Color3.fromRGB(201, 175, 118),
         TxtFaint = Color3.fromRGB(133, 113, 70),
-        RadiusScale = 0.3, StrokeMult = 1.5, Scanlines = true,
+        RadiusScale = 0.3, StrokeMult = 1.5, Scanlines = true, Effect = "embers",
     },
     Frost = {
         Accent = "Blue", Font = "Gotham",
-        WinTop = Color3.fromRGB(20, 30, 41), WinBot = Color3.fromRGB(13, 20, 28),
-        TitleBg = Color3.fromRGB(17, 26, 36), SidebarBg = Color3.fromRGB(15, 23, 32),
-        FooterBg = Color3.fromRGB(10, 16, 23), CardBg = Color3.fromRGB(24, 36, 49),
-        RowBg = Color3.fromRGB(31, 46, 62), RowHover = Color3.fromRGB(39, 57, 77),
-        InputBg = Color3.fromRGB(13, 21, 30), HudBg = Color3.fromRGB(13, 21, 30),
-        Border = Color3.fromRGB(50, 72, 97), BorderSoft = Color3.fromRGB(37, 55, 75),
-        TxtPrimary = Color3.fromRGB(238, 247, 255), TxtDim = Color3.fromRGB(159, 184, 209),
-        TxtFaint = Color3.fromRGB(100, 125, 150),
-        RadiusScale = 1.1, StrokeMult = 1, Scanlines = false,
+        WinTop = Color3.fromRGB(20, 31, 44), WinBot = Color3.fromRGB(13, 21, 31),
+        TitleBg = Color3.fromRGB(17, 27, 38), SidebarBg = Color3.fromRGB(15, 24, 34),
+        FooterBg = Color3.fromRGB(10, 17, 24), CardBg = Color3.fromRGB(24, 37, 52),
+        RowBg = Color3.fromRGB(31, 47, 65), RowHover = Color3.fromRGB(39, 58, 79),
+        InputBg = Color3.fromRGB(13, 21, 31), HudBg = Color3.fromRGB(13, 21, 31),
+        Border = Color3.fromRGB(54, 78, 105), BorderSoft = Color3.fromRGB(40, 59, 80),
+        TxtPrimary = Color3.fromRGB(238, 247, 255), TxtDim = Color3.fromRGB(165, 190, 216),
+        TxtFaint = Color3.fromRGB(103, 129, 156),
+        RadiusScale = 1.1, StrokeMult = 1, Scanlines = false, Effect = "snow",
+    },
+    Rain = {
+        Accent = "Cyan", Font = "Gotham",
+        WinTop = Color3.fromRGB(17, 24, 37), WinBot = Color3.fromRGB(10, 15, 25),
+        TitleBg = Color3.fromRGB(14, 20, 32), SidebarBg = Color3.fromRGB(13, 18, 29),
+        FooterBg = Color3.fromRGB(9, 13, 21), CardBg = Color3.fromRGB(20, 29, 44),
+        RowBg = Color3.fromRGB(26, 37, 56), RowHover = Color3.fromRGB(34, 47, 70),
+        InputBg = Color3.fromRGB(11, 16, 26), HudBg = Color3.fromRGB(11, 16, 27),
+        Border = Color3.fromRGB(48, 66, 94), BorderSoft = Color3.fromRGB(36, 50, 73),
+        TxtPrimary = Color3.fromRGB(232, 241, 255), TxtDim = Color3.fromRGB(153, 176, 207),
+        TxtFaint = Color3.fromRGB(96, 118, 148),
+        RadiusScale = 1, StrokeMult = 1, Scanlines = false, Effect = "rain",
+    },
+    Sakura = {
+        Accent = "Pink", Font = "Gotham",
+        WinTop = Color3.fromRGB(34, 21, 32), WinBot = Color3.fromRGB(21, 12, 20),
+        TitleBg = Color3.fromRGB(29, 18, 27), SidebarBg = Color3.fromRGB(25, 15, 24),
+        FooterBg = Color3.fromRGB(18, 10, 17), CardBg = Color3.fromRGB(41, 25, 38),
+        RowBg = Color3.fromRGB(51, 32, 47), RowHover = Color3.fromRGB(64, 40, 59),
+        InputBg = Color3.fromRGB(23, 13, 21), HudBg = Color3.fromRGB(24, 14, 22),
+        Border = Color3.fromRGB(88, 52, 78), BorderSoft = Color3.fromRGB(67, 39, 60),
+        TxtPrimary = Color3.fromRGB(255, 242, 248), TxtDim = Color3.fromRGB(224, 177, 200),
+        TxtFaint = Color3.fromRGB(161, 114, 138),
+        RadiusScale = 1.15, StrokeMult = 1, Scanlines = false, Effect = "none",
+    },
+    Obsidian = {
+        Accent = "Gold", Font = "RobotoMono",
+        WinTop = Color3.fromRGB(16, 17, 21), WinBot = Color3.fromRGB(9, 10, 13),
+        TitleBg = Color3.fromRGB(13, 14, 18), SidebarBg = Color3.fromRGB(12, 12, 16),
+        FooterBg = Color3.fromRGB(8, 8, 11), CardBg = Color3.fromRGB(19, 20, 25),
+        RowBg = Color3.fromRGB(25, 26, 33), RowHover = Color3.fromRGB(33, 35, 44),
+        InputBg = Color3.fromRGB(10, 11, 14), HudBg = Color3.fromRGB(10, 11, 14),
+        Border = Color3.fromRGB(46, 48, 58), BorderSoft = Color3.fromRGB(34, 36, 44),
+        TxtPrimary = Color3.fromRGB(242, 242, 246), TxtDim = Color3.fromRGB(164, 166, 178),
+        TxtFaint = Color3.fromRGB(104, 106, 118),
+        RadiusScale = 0.75, StrokeMult = 1, Scanlines = false, Effect = "none",
     },
 }
-local ThemeNames = {"Default", "Strawberry", "Pixel", "Matcha", "Vapor", "Amber CRT", "Frost"}
+local ThemeNames = {"Default", "Strawberry", "Pixel", "Matcha", "Vapor", "Amber CRT", "Frost", "Rain", "Sakura", "Obsidian"}
 
 local function resolveThemeName(name)
     if typeof(name) ~= "string" then return nil end
@@ -275,6 +340,10 @@ function NexaUI:CreateWindow(config)
     W.CurrentNotifPos = theme.NotificationPosition or "Top-Right"
     W.UITransparencyVal = theme.UITransparency or 0
     W.UIScaleVal = (theme.UIScale or 100) / 100
+    W.AutoResponsive = (theme.AutoResponsive ~= false)
+    W.AutoScale = 1
+    W.BackgroundFX = theme.BackgroundFX or "Auto"
+    W.AnimationMode = theme.AnimationMode or "Full"
     W.KeybindToggle = theme.Keybind or Enum.KeyCode.RightShift
     if typeof(W.KeybindToggle) == "string" then
         W.KeybindToggle = KeyNameToCode[W.KeybindToggle] or Enum.KeyCode.RightShift
@@ -286,7 +355,7 @@ function NexaUI:CreateWindow(config)
         local cam0 = Workspace.CurrentCamera
         local vs0 = cam0 and cam0.ViewportSize or Vector2.new(1024, 640)
         local touchOnly0 = UIS.TouchEnabled and not UIS.MouseEnabled
-        W.Compact = (vs0.X < 720) or (vs0.Y < 480) or (touchOnly0 and vs0.X < 900)
+        W.Compact = W.AutoResponsive and ((vs0.X < 720) or (vs0.Y < 480) or (touchOnly0 and vs0.X < 900)) or false
     end
     W.Modules = {}
     W.Keybinds = {}
@@ -294,6 +363,7 @@ function NexaUI:CreateWindow(config)
     W._notifOrder = {}
     W.ConfigFolder = config.ConfigFolder or "NexaHub_Configs"
     W._configName = config.ConfigName or "Default"
+    W._savedConfigs = { [W._configName] = true }
     W._connections = {}
     W._updaters = {}
     W._fonted = {}
@@ -315,6 +385,7 @@ function NexaUI:CreateWindow(config)
     W._pages = {}
     W._activePage = 1
     W._breathConn = nil
+    W._ambientConn = nil
     W._loading = false
     W._notifSeq = 0
     W._themeBtnRec = nil
@@ -337,8 +408,18 @@ function NexaUI:CreateWindow(config)
         if prev then
             pcall(function() prev:Cancel() end)
         end
+        if W.AnimationMode == "Off" then
+            for k, v in pairs(props) do
+                pcall(function() obj[k] = v end)
+            end
+            return nil
+        end
+        local useInfo = info
+        if W.AnimationMode == "Reduced" and info then
+            useInfo = TweenInfo.new(math.max(0.03, info.Time * 0.45), info.EasingStyle, info.EasingDirection)
+        end
         local ok, tw = pcall(function()
-            local t = TS:Create(obj, info, props)
+            local t = TS:Create(obj, useInfo, props)
             W._activeTweens[obj] = t
             t:Play()
             return t
@@ -447,7 +528,7 @@ function NexaUI:CreateWindow(config)
     wmLbl.Size = UDim2.new(0, 0, 1, 0)
     wmLbl.AutomaticSize = Enum.AutomaticSize.X
     wmLbl.BackgroundTransparency = 1
-    wmLbl.Text = "NexaUI v3.0  •  " .. (config.Name or "Script")
+    wmLbl.Text = "NexaUI v" .. NexaUI.Version .. "  •  " .. (config.Name or "Script")
     wmLbl.TextColor3 = W.Palette.TxtDim
     wmLbl.Font = W.CurrentFont
     wmLbl.TextSize = 11
@@ -488,6 +569,42 @@ function NexaUI:CreateWindow(config)
         ColorSequenceKeypoint.new(0, W.Palette.WinTop),
         ColorSequenceKeypoint.new(1, W.Palette.WinBot),
     })
+
+    -- Ambient background particles (Frost snow, subtle rain, embers)
+    local bgFxFrame = Instance.new("Frame")
+    bgFxFrame.Name = "AmbientFX"
+    bgFxFrame.Size = UDim2.new(1, 0, 1, 0)
+    bgFxFrame.BackgroundTransparency = 1
+    bgFxFrame.BorderSizePixel = 0
+    bgFxFrame.ClipsDescendants = true
+    bgFxFrame.Active = false
+    bgFxFrame.ZIndex = 10
+    bgFxFrame.Visible = false
+    bgFxFrame.Parent = win
+
+    local ambientPool = {}
+    for pi = 1, 28 do
+        local pf = Instance.new("Frame")
+        pf.BorderSizePixel = 0
+        pf.Active = false
+        pf.ZIndex = 10
+        pf.Visible = false
+        pf.Parent = bgFxFrame
+        local pc = Instance.new("UICorner", pf)
+        ambientPool[pi] = {
+            frame = pf,
+            corner = pc,
+            x = math.random(),
+            y = math.random(),
+            speed = 0.04 + math.random() * 0.06,
+            sway = (math.random() - 0.5) * 0.03,
+            phase = math.random() * math.pi * 2,
+            size = 4 + (pi % 3),
+            alpha = 0.48 + (pi % 5) * 0.07,
+        }
+    end
+    W._bgFxFrame = bgFxFrame
+    W._ambientPool = ambientPool
 
     local winStroke = Stroke(win, W.CurrentAccent, W.Palette.StrokeMult or 1, 0.45)
     W._accentStroke = winStroke
@@ -767,15 +884,15 @@ function NexaUI:CreateWindow(config)
     sfLabel.Size = UDim2.new(1, -16, 0, 14)
     sfLabel.Position = UDim2.new(0, 10, 0, 6)
     sfLabel.BackgroundTransparency = 1
-    sfLabel.Text = "CFG: " .. W._configName
-    sfLabel.TextColor3 = W.Palette.TxtFaint
-    sfLabel.Font = W.CurrentFont
+    sfLabel.Text = "ACTIVE: " .. W._configName
+    sfLabel.TextColor3 = W.CurrentAccent
+    sfLabel.Font = Enum.Font.GothamBold
     sfLabel.TextSize = 10
     sfLabel.TextXAlignment = Enum.TextXAlignment.Left
     sfLabel.TextTruncate = Enum.TextTruncate.AtEnd
     sfLabel.ZIndex = 13
     sfLabel.Parent = sideFooter
-    bindTheme(sfLabel, "TextColor3", "TxtFaint")
+    table.insert(W._accentTexts, sfLabel)
     W:_registerFont(sfLabel)
     W._cfgLabel = sfLabel
 
@@ -1317,6 +1434,8 @@ function NexaUI:CreateWindow(config)
 
     local HUD_IGNORED = {
         Breathing = true, ["Breathing Effect"] = true, ["Theme Preset"] = true,
+        ["Background FX"] = true, ["Animations"] = true, ["Auto Responsive"] = true,
+        ["Select Config"] = true, ["Config Name"] = true,
         Accent = true, Font = true, Notifications = true, FOV = true,
         ["UI Transparency"] = true, ["UI Scale"] = true,
         HUD = true, ["HUD Position"] = true, ["HUD Style"] = true,
@@ -1556,7 +1675,7 @@ function NexaUI:CreateWindow(config)
         end
 
         local hexAcc = ColorToHex(W.CurrentAccent)
-        local hdrRich = string.format('<b>%s</b> <font color="%s">v3</font>', config.Name or "Nexa", hexAcc)
+        local hdrRich = string.format('<b>%s</b> <font color="%s">v%s</font>', config.Name or "Nexa", hexAcc, NexaUI.Version)
 
         if W.HUDShowHeader and isTop then
             createRowEntry({
@@ -1772,6 +1891,115 @@ function NexaUI:CreateWindow(config)
 
         W:ApplyAccentColor()
         W:ApplyFont()
+        pcall(function() W:_updateAmbientFX() end)
+    end
+
+    function W:_resolveEffectKind()
+        local fx = W.BackgroundFX or "Auto"
+        if fx == "Auto" then return (W.Palette and W.Palette.Effect) or "none" end
+        if fx == "Snowfall" then return "snow" end
+        if fx == "Rain" then return "rain" end
+        if fx == "Embers" then return "embers" end
+        return "none"
+    end
+
+    function W:_updateAmbientFX()
+        if W._ambientConn then
+            pcall(function() W._ambientConn:Disconnect() end)
+            W._ambientConn = nil
+        end
+        local kind = W:_resolveEffectKind()
+        local frame = W._bgFxFrame
+        local pool = W._ambientPool
+        if not frame or not pool then return end
+
+        if kind == "none" or W.AnimationMode == "Off" then
+            frame.Visible = false
+            for _, p in ipairs(pool) do p.frame.Visible = false end
+            return
+        end
+
+        frame.Visible = true
+        local count = (W.AnimationMode == "Reduced") and 12 or 28
+        for idx, p in ipairs(pool) do
+            if idx <= count then
+                p.frame.Visible = true
+                if kind == "snow" then
+                    local sz = 3 + (idx % 4)
+                    p.frame.Size = UDim2.new(0, sz, 0, sz)
+                    p.corner.CornerRadius = UDim.new(1, 0)
+                    p.frame.BackgroundColor3 = Color3.fromRGB(230, 244, 255)
+                    p.frame.BackgroundTransparency = 0.42 + (idx % 4) * 0.1
+                    p.speed = 0.035 + (idx % 5) * 0.014
+                elseif kind == "rain" then
+                    local h = 11 + (idx % 4) * 3
+                    p.frame.Size = UDim2.new(0, 1, 0, h)
+                    p.corner.CornerRadius = UDim.new(0, 0)
+                    p.frame.BackgroundColor3 = Color3.fromRGB(165, 214, 255)
+                    p.frame.BackgroundTransparency = 0.54 + (idx % 4) * 0.08
+                    p.speed = 0.22 + (idx % 5) * 0.05
+                else -- embers
+                    local sz = 3 + (idx % 3)
+                    p.frame.Size = UDim2.new(0, sz, 0, sz)
+                    p.corner.CornerRadius = UDim.new(1, 0)
+                    p.frame.BackgroundColor3 = Color3.fromRGB(255, 198, 108)
+                    p.frame.BackgroundTransparency = 0.45 + (idx % 4) * 0.1
+                    p.speed = 0.04 + (idx % 5) * 0.012
+                end
+            else
+                p.frame.Visible = false
+            end
+        end
+
+        local elapsed = 0
+        W._ambientConn = RS.RenderStepped:Connect(function(dt)
+            if not W.UIOpen or not frame.Parent then return end
+            if W.AnimationMode == "Reduced" then
+                elapsed += dt
+                if elapsed < 0.032 then return end
+                dt = elapsed
+                elapsed = 0
+            end
+            local tNow = tick()
+            for idx = 1, count do
+                local p = pool[idx]
+                if p and p.frame.Parent then
+                    if kind == "snow" then
+                        p.y = (p.y + p.speed * dt) % 1
+                        local drift = math.sin(tNow * 0.9 + p.phase) * 0.025
+                        p.frame.Position = UDim2.new((p.x + drift) % 1, 0, p.y, -8)
+                    elseif kind == "rain" then
+                        p.y = (p.y + p.speed * dt) % 1
+                        p.x = (p.x - 0.02 * dt) % 1
+                        p.frame.Position = UDim2.new(p.x, 0, p.y, -18)
+                    else
+                        p.y = (p.y - p.speed * dt) % 1
+                        local drift = math.sin(tNow * 1.1 + p.phase) * 0.02
+                        p.frame.Position = UDim2.new((p.x + drift) % 1, 0, p.y, 0)
+                    end
+                end
+            end
+        end)
+    end
+
+    function W:SetBackgroundFX(mode)
+        W.BackgroundFX = mode or "Auto"
+        W:_updateAmbientFX()
+    end
+
+    function W:SetAnimationMode(mode)
+        W.AnimationMode = mode or "Full"
+        if W.AnimationMode == "Off" then
+            W:StopBreathing(true)
+        elseif W.BreathingEnabled then
+            W:StartBreathing()
+        end
+        W:_updateAmbientFX()
+    end
+
+    function W:SetAutoResponsive(enabled)
+        W.AutoResponsive = (enabled ~= false)
+        W:applyResponsive()
     end
 
     function W:SetTheme(name, skipPresetAccentFont)
@@ -1903,10 +2131,11 @@ function NexaUI:CreateWindow(config)
             W.Backdrop.Visible = true
             openBtn.Visible = false
             playTween(W.Backdrop, TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { BackgroundTransparency = 0.55 })
-            W.WindowScale.Scale = W.UIScaleVal * 0.95
-            playTween(W.WindowScale, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = W.UIScaleVal })
-            task.delay(0.28, function()
-                if W.WindowScale and W.WindowScale.Parent then W.WindowScale.Scale = W.UIScaleVal end
+            local targetScale = W.UIScaleVal * (W.AutoScale or 1)
+            W.WindowScale.Scale = targetScale * 0.95
+            playTween(W.WindowScale, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = targetScale })
+            task.delay(W.AnimationMode == "Off" and 0.02 or 0.28, function()
+                if W.WindowScale and W.WindowScale.Parent then W.WindowScale.Scale = W.UIScaleVal * (W.AutoScale or 1) end
                 W.ToggleAnimating = false
             end)
             pcall(function()
@@ -2130,13 +2359,28 @@ function NexaUI:CreateWindow(config)
         W:_applySearch()
     end
 
-    -- Responsive Layout (portrait & landscape mobile + desktop)
+    -- Responsive Layout (resolution-based scale + portrait & landscape compact mode)
     function W:applyResponsive()
         local cam = Workspace.CurrentCamera
         local vs = cam and cam.ViewportSize or Vector2.new(1024, 640)
         local touchOnly = UIS.TouchEnabled and not UIS.MouseEnabled
-        local compact = (vs.X < 720) or (vs.Y < 480) or (touchOnly and vs.X < 900)
+        local compact = false
+        local autoScale = 1
+
+        if W.AutoResponsive then
+            compact = (vs.X < 720) or (vs.Y < 480) or (touchOnly and vs.X < 900)
+            if vs.X < 420 then
+                autoScale = math.clamp(vs.X / 420, 0.84, 0.97)
+            elseif vs.X >= 1920 then
+                autoScale = math.clamp(1 + (vs.X - 1920) / 3840, 1.06, 1.18)
+            end
+        end
+
         W.Compact = compact
+        W.AutoScale = autoScale
+        local combinedScale = W.UIScaleVal * W.AutoScale
+        if W.WindowScale then W.WindowScale.Scale = combinedScale end
+        if W.HUDScale then W.HUDScale.Scale = combinedScale end
 
         local rh = rowHeight()
         local aliveRows = {}
@@ -2369,6 +2613,7 @@ function NexaUI:CreateWindow(config)
         T._list = page
         local orderCtr = 0
         local function nextOrder() orderCtr += 1 return orderCtr end
+        T._nextOrder = nextOrder
         local pageRec = W._pages[#W._pages]
 
         local function relayoutCards()
@@ -3751,23 +3996,79 @@ function NexaUI:CreateWindow(config)
         end)
     end
 
-    -- config save / load
-    function W:SetConfigName(name)
-        self._configName = name or "Default"
+    -- config manager (list, save/overwrite, load, delete, active status)
+    local function sanitizeCfgName(n)
+        local clean = tostring(n or ""):gsub("^%s+", ""):gsub("%s+$", ""):gsub("[/\:?*<>|"]", "")
+        if clean == "" then return "Default" end
+        return clean
+    end
+
+    function W:ListConfigs()
+        local seen = {}
+        local out = {}
+        local function addCfg(nm)
+            if nm and nm ~= "" and not seen[nm] and nm:sub(1, 1) ~= "_" then
+                seen[nm] = true
+                table.insert(out, nm)
+            end
+        end
+        addCfg("Default")
+        addCfg(self._configName)
+        for k in pairs(self._savedConfigs or {}) do
+            addCfg(k)
+        end
+        pcall(function()
+            if typeof(listfiles) == "function" and typeof(isfolder) == "function" and isfolder(self.ConfigFolder) then
+                for _, fp in ipairs(listfiles(self.ConfigFolder)) do
+                    local fname = tostring(fp):match("([^/\]+)%.json$")
+                    if fname then addCfg(fname) end
+                end
+            end
+        end)
+        table.sort(out, function(a, b)
+            if a == "Default" then return true end
+            if b == "Default" then return false end
+            return a:lower() < b:lower()
+        end)
+        return out
+    end
+
+    function W:RefreshConfigUI()
         if self._cfgLabel and self._cfgLabel.Parent then
-            self._cfgLabel.Text = "CFG: " .. self._configName
+            self._cfgLabel.Text = "ACTIVE: " .. self._configName
+        end
+        if self._activeCfgBadge and self._activeCfgBadge.Parent then
+            self._activeCfgBadge.Text = "Active Config: " .. self._configName
+        end
+        local selMod = self.Modules and self.Modules["Select Config"]
+        if selMod and selMod.SetOptions then
+            pcall(function() selMod:SetOptions(self:ListConfigs(), self._selectedConfig or self._configName) end)
         end
     end
 
+    function W:SetConfigName(name)
+        self._configName = sanitizeCfgName(name)
+        self._savedConfigs[self._configName] = true
+        self:RefreshConfigUI()
+    end
+
     function W:SaveConfig(name)
-        name = name or self._configName
+        name = sanitizeCfgName(name or self._configName)
+        local existed = false
+        pcall(function()
+            if typeof(isfile) == "function" then
+                existed = isfile(self.ConfigFolder .. "/" .. name .. ".json")
+            end
+        end)
+        if not existed and self._savedConfigs[name] then existed = true end
+
         local ok, err = pcall(function()
             if typeof(isfolder) == "function" and typeof(makefolder) == "function" then
                 if not isfolder(self.ConfigFolder) then makefolder(self.ConfigFolder) end
             end
             local cfg = {}
             for mn, mod in pairs(self.Modules) do
-                if mod.Get then
+                if mn ~= "Config Name" and mn ~= "Select Config" and mod.Get then
                     local okg, v = pcall(function() return mod:Get() end)
                     if okg and typeof(v) ~= "Instance" and typeof(v) ~= "EnumItem" then
                         if typeof(v) == "Color3" then
@@ -3787,6 +4088,9 @@ function NexaUI:CreateWindow(config)
             cfg._HUDShowHeader = self.HUDShowHeader
             cfg._HUDShowTags = self.HUDShowTags
             cfg._Breathing = self.BreathingEnabled
+            cfg._BackgroundFX = self.BackgroundFX
+            cfg._AnimationMode = self.AnimationMode
+            cfg._AutoResponsive = self.AutoResponsive
             cfg._UITransparency = self.UITransparencyVal
             cfg._UIScale = self.UIScaleVal * 100
             cfg._Keybinds = self.Keybinds
@@ -3797,15 +4101,19 @@ function NexaUI:CreateWindow(config)
                 error("writefile unavailable")
             end
         end)
+        self._savedConfigs[name] = true
+        self._configName = name
+        self._selectedConfig = name
+        self:RefreshConfigUI()
         if ok then
-            self:Notify({ Title = "Config", Content = "Saved: " .. name, Type = "success", Duration = 2 })
+            self:Notify({ Title = "Config", Content = (existed and "Overwrote: " or "Saved: ") .. name, Type = "success", Duration = 2 })
         else
             self:Notify({ Title = "Config", Content = "Save failed: " .. tostring(err), Type = "alert", Duration = 3 })
         end
     end
 
     function W:LoadConfig(name)
-        name = name or self._configName
+        name = sanitizeCfgName(name or self._selectedConfig or self._configName)
         local path = self.ConfigFolder .. "/" .. name .. ".json"
         local hasFile = false
         pcall(function() if typeof(isfile) == "function" then hasFile = isfile(path) end end)
@@ -3824,7 +4132,7 @@ function NexaUI:CreateWindow(config)
         self._loading = true
         pcall(function()
             for mn, mod in pairs(self.Modules) do
-                if data[mn] ~= nil and mod.Set then
+                if mn ~= "Config Name" and mn ~= "Select Config" and data[mn] ~= nil and mod.Set then
                     local val = data[mn]
                     if typeof(val) == "table" and val._type == "Color3" then
                         val = Color3.new(val.r, val.g, val.b)
@@ -3856,6 +4164,24 @@ function NexaUI:CreateWindow(config)
                 pcall(function() self.Modules["Font"]:Set(self.CurrentFontName) end)
             end
         end
+        if data._BackgroundFX then
+            self:SetBackgroundFX(data._BackgroundFX)
+            if self.Modules["Background FX"] and self.Modules["Background FX"].Set then
+                pcall(function() self.Modules["Background FX"]:Set(self.BackgroundFX) end)
+            end
+        end
+        if data._AnimationMode then
+            self:SetAnimationMode(data._AnimationMode)
+            if self.Modules["Animations"] and self.Modules["Animations"].Set then
+                pcall(function() self.Modules["Animations"]:Set(self.AnimationMode) end)
+            end
+        end
+        if data._AutoResponsive ~= nil then
+            self:SetAutoResponsive(data._AutoResponsive)
+            if self.Modules["Auto Responsive"] and self.Modules["Auto Responsive"].Set then
+                pcall(function() self.Modules["Auto Responsive"]:Set(self.AutoResponsive) end)
+            end
+        end
         self._loading = false
         if data._NotifPos then self.CurrentNotifPos = data._NotifPos self:layoutNotifs(true) end
         if data._HUDPosition then self:SetHUDPosition(data._HUDPosition) end
@@ -3864,7 +4190,7 @@ function NexaUI:CreateWindow(config)
         if data._HUDShowTags ~= nil then self.HUDShowTags = data._HUDShowTags self:_UpdateHUD() end
         if data._Breathing ~= nil then
             self.BreathingEnabled = data._Breathing
-            if self.BreathingEnabled then self:StartBreathing() else self:StopBreathing() end
+            if self.BreathingEnabled and self.AnimationMode ~= "Off" then self:StartBreathing() else self:StopBreathing() end
         end
         if data._UITransparency then
             self.UITransparencyVal = data._UITransparency
@@ -3872,8 +4198,7 @@ function NexaUI:CreateWindow(config)
         end
         if data._UIScale then
             self.UIScaleVal = data._UIScale / 100
-            if self.WindowScale then self.WindowScale.Scale = self.UIScaleVal end
-            if self.HUDScale then self.HUDScale.Scale = self.UIScaleVal end
+            self:applyResponsive()
         end
         if data._Keybinds and type(data._Keybinds) == "table" then
             self.Keybinds = {}
@@ -3892,11 +4217,197 @@ function NexaUI:CreateWindow(config)
                 end
             end
         end
+        self._configName = name
+        self._selectedConfig = name
+        self._savedConfigs[name] = true
+        self:RefreshConfigUI()
         self:Notify({ Title = "Config", Content = "Loaded: " .. name, Type = "success", Duration = 2 })
+    end
+
+    function W:DeleteConfig(name)
+        name = sanitizeCfgName(name or self._selectedConfig or self._configName)
+        if name == "Default" then
+            self:Notify({ Title = "Config", Content = "Default config cannot be deleted", Type = "warning", Duration = 2 })
+            return
+        end
+        local path = self.ConfigFolder .. "/" .. name .. ".json"
+        pcall(function()
+            if typeof(delfile) == "function" and typeof(isfile) == "function" and isfile(path) then
+                delfile(path)
+            end
+        end)
+        self._savedConfigs[name] = nil
+        if self._configName == name then self._configName = "Default" end
+        self._selectedConfig = self._configName
+        self:RefreshConfigUI()
+        self:Notify({ Title = "Config", Content = "Deleted: " .. name, Type = "info", Duration = 2 })
+    end
+
+    function W:ShowChangelog()
+        if W._changelogCatcher and W._changelogCatcher.Parent then
+            W._changelogCatcher:Destroy()
+            W._changelogCatcher = nil
+        end
+
+        local catcher = Instance.new("TextButton")
+        catcher.Name = "ChangelogCatcher"
+        catcher.Size = UDim2.new(1, 0, 1, 0)
+        catcher.BackgroundColor3 = Color3.new(0, 0, 0)
+        catcher.BackgroundTransparency = 0.55
+        catcher.Text = ""
+        catcher.AutoButtonColor = false
+        catcher.BorderSizePixel = 0
+        catcher.ZIndex = 650
+        catcher.Parent = W.ScreenGui
+        W._changelogCatcher = catcher
+
+        local cam = Workspace.CurrentCamera
+        local vs = cam and cam.ViewportSize or Vector2.new(1024, 640)
+        local panel = Instance.new("Frame")
+        panel.Name = "ChangelogModal"
+        panel.AnchorPoint = Vector2.new(0.5, 0.5)
+        panel.Position = UDim2.new(0.5, 0, 0.5, 0)
+        panel.Size = UDim2.new(0, math.min(440, vs.X * 0.92), 0, math.clamp(vs.Y * 0.76, 260, 420))
+        panel.BackgroundColor3 = W.Palette.TitleBg
+        panel.BorderSizePixel = 0
+        panel.ZIndex = 651
+        panel.Parent = catcher
+        Cr(panel, math.round(10 * (W.Palette.RadiusScale or 1)))
+        Stroke(panel, W.CurrentAccent, W.Palette.StrokeMult or 1, 0.35)
+
+        local hdr = Instance.new("Frame")
+        hdr.Size = UDim2.new(1, 0, 0, 42)
+        hdr.BackgroundTransparency = 1
+        hdr.ZIndex = 652
+        hdr.Parent = panel
+
+        local hTitle = Instance.new("TextLabel")
+        hTitle.Size = UDim2.new(1, -60, 1, 0)
+        hTitle.Position = UDim2.new(0, 14, 0, 0)
+        hTitle.BackgroundTransparency = 1
+        hTitle.Text = "What's New in NexaUI v" .. NexaUI.Version
+        hTitle.TextColor3 = W.Palette.TxtPrimary
+        hTitle.Font = Enum.Font.GothamBold
+        hTitle.TextSize = 13
+        hTitle.TextXAlignment = Enum.TextXAlignment.Left
+        hTitle.ZIndex = 652
+        hTitle.Parent = hdr
+
+        local closeBtn = Instance.new("TextButton")
+        closeBtn.Size = UDim2.new(0, 26, 0, 26)
+        closeBtn.Position = UDim2.new(1, -36, 0.5, -13)
+        closeBtn.BackgroundColor3 = W.Palette.RowBg
+        closeBtn.Text = "×"
+        closeBtn.TextColor3 = W.Palette.TxtDim
+        closeBtn.Font = Enum.Font.GothamBold
+        closeBtn.TextSize = 14
+        closeBtn.BorderSizePixel = 0
+        closeBtn.AutoButtonColor = false
+        closeBtn.ZIndex = 653
+        closeBtn.Parent = hdr
+        Cr(closeBtn, 5)
+
+        local edge = Instance.new("Frame")
+        edge.Size = UDim2.new(1, 0, 0, 1)
+        edge.Position = UDim2.new(0, 0, 0, 42)
+        edge.BackgroundColor3 = W.Palette.Border
+        edge.BorderSizePixel = 0
+        edge.ZIndex = 652
+        edge.Parent = panel
+
+        local scroll = Instance.new("ScrollingFrame")
+        scroll.Size = UDim2.new(1, -20, 1, -92)
+        scroll.Position = UDim2.new(0, 10, 0, 48)
+        scroll.BackgroundTransparency = 1
+        scroll.BorderSizePixel = 0
+        scroll.ScrollBarThickness = 3
+        scroll.ScrollBarImageColor3 = W.Palette.Border
+        scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+        scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+        scroll.ZIndex = 652
+        scroll.Parent = panel
+        local sl = Instance.new("UIListLayout", scroll)
+        sl.SortOrder = Enum.SortOrder.LayoutOrder
+        sl.Padding = UDim.new(0, 8)
+
+        local ord = 0
+        for _, rel in ipairs(NexaUI.Changelog) do
+            for _, sec in ipairs(rel.Sections or {}) do
+                ord += 1
+                local secHdr = Instance.new("TextLabel")
+                secHdr.Size = UDim2.new(1, 0, 0, 16)
+                secHdr.BackgroundTransparency = 1
+                secHdr.Text = string.upper(sec.Title)
+                secHdr.TextColor3 = W.CurrentAccent
+                secHdr.Font = Enum.Font.GothamBold
+                secHdr.TextSize = 10
+                secHdr.TextXAlignment = Enum.TextXAlignment.Left
+                secHdr.ZIndex = 653
+                secHdr.LayoutOrder = ord
+                secHdr.Parent = scroll
+
+                for _, lineTxt in ipairs(sec.Items or {}) do
+                    ord += 1
+                    local row = Instance.new("Frame")
+                    row.Size = UDim2.new(1, 0, 0, 0)
+                    row.AutomaticSize = Enum.AutomaticSize.Y
+                    row.BackgroundColor3 = W.Palette.RowBg
+                    row.BorderSizePixel = 0
+                    row.ZIndex = 652
+                    row.LayoutOrder = ord
+                    row.Parent = scroll
+                    Cr(row, 5)
+                    local rp = Instance.new("UIPadding", row)
+                    rp.PaddingTop = UDim.new(0, 6)
+                    rp.PaddingBottom = UDim.new(0, 6)
+                    rp.PaddingLeft = UDim.new(0, 10)
+                    rp.PaddingRight = UDim.new(0, 10)
+                    local it = Instance.new("TextLabel")
+                    it.Size = UDim2.new(1, 0, 0, 0)
+                    it.AutomaticSize = Enum.AutomaticSize.Y
+                    it.BackgroundTransparency = 1
+                    it.Text = "•  " .. lineTxt
+                    it.TextColor3 = W.Palette.TxtPrimary
+                    it.Font = W.CurrentFont
+                    it.TextSize = 11
+                    it.TextWrapped = true
+                    it.TextXAlignment = Enum.TextXAlignment.Left
+                    it.ZIndex = 653
+                    it.Parent = row
+                end
+            end
+        end
+
+        local okBtn = Instance.new("TextButton")
+        okBtn.Size = UDim2.new(1, -24, 0, 30)
+        okBtn.Position = UDim2.new(0, 12, 1, -38)
+        okBtn.BackgroundColor3 = EnabledBg(W.CurrentAccent, W.Palette.RowBg)
+        okBtn.Text = "Got it"
+        okBtn.TextColor3 = W.Palette.TxtPrimary
+        okBtn.Font = Enum.Font.GothamBold
+        okBtn.TextSize = 12
+        okBtn.BorderSizePixel = 0
+        okBtn.AutoButtonColor = false
+        okBtn.ZIndex = 653
+        okBtn.Parent = panel
+        Cr(okBtn, 6)
+        Stroke(okBtn, W.CurrentAccent, 1, 0.35)
+
+        local function dismissModal()
+            if W._changelogCatcher and W._changelogCatcher.Parent then
+                W._changelogCatcher:Destroy()
+            end
+            W._changelogCatcher = nil
+        end
+        catcher.MouseButton1Click:Connect(dismissModal)
+        closeBtn.MouseButton1Click:Connect(dismissModal)
+        okBtn.MouseButton1Click:Connect(dismissModal)
     end
 
     function W:Destroy()
         self:StopBreathing()
+        if W._ambientConn then pcall(function() W._ambientConn:Disconnect() end) end
+        W._ambientConn = nil
         if W._toggleConn then pcall(function() W._toggleConn:Disconnect() end) end
         for _, conn in ipairs(W._connections) do pcall(function() conn:Disconnect() end) end
         W._connections = {}
@@ -3918,6 +4429,11 @@ function NexaUI:CreateWindow(config)
                 pcall(function() inside = W:_pointInGui(W.ContextMenu, input.Position) end)
             end
             if not inside then W:HideContextMenu() end
+        end
+        if input.KeyCode == Enum.KeyCode.Escape and W._changelogCatcher and W._changelogCatcher.Parent then
+            W._changelogCatcher:Destroy()
+            W._changelogCatcher = nil
+            return
         end
         if input.KeyCode == Enum.KeyCode.Escape and W._selector.openFor then
             W._closeSelector()
@@ -4005,12 +4521,24 @@ function NexaUI:CreateWindow(config)
         end
     })
 
+    ThemeTab:CreateDropdown({
+        Name = "Background FX",
+        Options = BackgroundEffects,
+        Default = W.BackgroundFX,
+        Callback = function(v)
+            W:SetBackgroundFX(v)
+            if not W._loading then
+                W:Notify({ Title = "Visuals", Content = "Background FX: " .. v, Type = "info", Duration = 2 })
+            end
+        end
+    })
+
     ThemeTab:CreateToggle({
         Name = "Breathing Effect",
         Default = W.BreathingEnabled,
         Callback = function(v)
             W.BreathingEnabled = (v == true)
-            if W.BreathingEnabled then W:StartBreathing() else W:StopBreathing() end
+            if W.BreathingEnabled and W.AnimationMode ~= "Off" then W:StartBreathing() else W:StopBreathing() end
         end
     })
     W.Modules["Breathing"] = W.Modules["Breathing Effect"]
@@ -4107,7 +4635,84 @@ function NexaUI:CreateWindow(config)
         end
     })
 
-    ThemeTab:CreateSection("DISPLAY")
+    ThemeTab:CreateSection("CONFIG MANAGER")
+    local activeCfgRow = Instance.new("TextLabel")
+    activeCfgRow.Size = UDim2.new(1, 0, 0, 20)
+    activeCfgRow.BackgroundTransparency = 1
+    activeCfgRow.Text = "Active Config: " .. W._configName
+    activeCfgRow.TextColor3 = W.CurrentAccent
+    activeCfgRow.Font = Enum.Font.GothamBold
+    activeCfgRow.TextSize = 11
+    activeCfgRow.TextXAlignment = Enum.TextXAlignment.Left
+    activeCfgRow.ZIndex = 12
+    activeCfgRow.LayoutOrder = ThemeTab._nextOrder and ThemeTab._nextOrder() or 15
+    activeCfgRow.Parent = ThemeTab._list
+    table.insert(W._accentTexts, activeCfgRow)
+    W:_registerFont(activeCfgRow)
+    W._activeCfgBadge = activeCfgRow
+
+    local cfgNameInput = ThemeTab:CreateInput({
+        Name = "Config Name",
+        PlaceholderText = "Custom config name...",
+        Default = W._configName,
+        Callback = function(txt)
+            W._draftConfigName = txt
+        end
+    })
+    W.Modules["Config Name"] = cfgNameInput
+
+    ThemeTab:CreateDropdown({
+        Name = "Select Config",
+        Options = W:ListConfigs(),
+        Default = W._configName,
+        Callback = function(v)
+            W._selectedConfig = v
+            W._draftConfigName = v
+            if cfgNameInput and cfgNameInput.Set then
+                cfgNameInput:Set(v)
+            end
+        end
+    })
+
+    ThemeTab:CreateButton({
+        Name = "Save / Overwrite Config",
+        Callback = function()
+            local raw = cfgNameInput and cfgNameInput:Get() or W._draftConfigName or W._configName
+            W:SaveConfig(raw)
+        end
+    })
+    ThemeTab:CreateButton({
+        Name = "Load Selected Config",
+        Callback = function()
+            W:LoadConfig(W._selectedConfig or W._configName)
+        end
+    })
+    ThemeTab:CreateButton({
+        Name = "Delete Selected Config",
+        Callback = function()
+            W:DeleteConfig(W._selectedConfig or W._configName)
+        end
+    })
+
+    ThemeTab:CreateSection("PERFORMANCE & DISPLAY")
+    ThemeTab:CreateDropdown({
+        Name = "Animations",
+        Options = AnimationModes,
+        Default = W.AnimationMode,
+        Callback = function(v)
+            W:SetAnimationMode(v)
+            if not W._loading then
+                W:Notify({ Title = "Performance", Content = "Animations: " .. v, Type = "info", Duration = 2 })
+            end
+        end
+    })
+    ThemeTab:CreateToggle({
+        Name = "Auto Responsive",
+        Default = W.AutoResponsive,
+        Callback = function(v)
+            W:SetAutoResponsive(v)
+        end
+    })
     ThemeTab:CreateSlider({
         Name = "FOV",
         Min = 70, Max = 120, Default = 70, Suffix = "°",
@@ -4131,41 +4736,80 @@ function NexaUI:CreateWindow(config)
         Min = 70, Max = 150, Default = math.round(W.UIScaleVal * 100), Suffix = "%",
         Callback = function(v)
             W.UIScaleVal = v / 100
-            if W.WindowScale then W.WindowScale.Scale = W.UIScaleVal end
-            if W.HUDScale then W.HUDScale.Scale = W.UIScaleVal end
+            local s = W.UIScaleVal * (W.AutoScale or 1)
+            if W.WindowScale then W.WindowScale.Scale = s end
+            if W.HUDScale then W.HUDScale.Scale = s end
+        end
+    })
+
+    ThemeTab:CreateSection("UPDATES")
+    ThemeTab:CreateButton({
+        Name = "What's New (v" .. NexaUI.Version .. ")",
+        Callback = function()
+            W:ShowChangelog()
         end
     })
 
     W:showPage(1)
     W:applyResponsive()
+    W:RefreshConfigUI()
 
     -- Load pop animation
     do
-        local baseScale = W.UIScaleVal
+        local baseScale = W.UIScaleVal * (W.AutoScale or 1)
         W.WindowScale.Scale = baseScale * 0.92
         playTween(W.WindowScale, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = baseScale })
         W.Backdrop.Visible = true
         W.Backdrop.BackgroundTransparency = 1
         playTween(W.Backdrop, TweenInfo.new(0.28), { BackgroundTransparency = 0.55 })
-        task.delay(0.35, function()
+        task.delay(W.AnimationMode == "Off" and 0.05 or 0.35, function()
             if W.Backdrop and W.Backdrop.Parent then
                 playTween(W.Backdrop, TweenInfo.new(0.35), { BackgroundTransparency = 1 })
-                task.delay(0.4, function()
+                task.delay(W.AnimationMode == "Off" and 0.02 or 0.4, function()
                     if W.Backdrop and W.Backdrop.Parent and W.UIOpen then W.Backdrop.Visible = false end
                 end)
             end
-            if W.WindowScale and W.WindowScale.Parent then W.WindowScale.Scale = W.UIScaleVal end
+            if W.WindowScale and W.WindowScale.Parent then W.WindowScale.Scale = W.UIScaleVal * (W.AutoScale or 1) end
         end)
     end
 
-    if W.BreathingEnabled then W:StartBreathing() end
+    if W.BreathingEnabled and W.AnimationMode ~= "Off" then W:StartBreathing() end
+    W:_updateAmbientFX()
     W:_UpdateHUD()
     W:Notify({
-        Title = config.Name or "NexaUI v3.0",
+        Title = config.Name or ("NexaUI v" .. NexaUI.Version),
         Content = isTouchDevice and "Loaded. Tap — to minimize." or ("Loaded. Press " .. W.KeybindToggle.Name .. " to toggle."),
         Type = "success",
         Duration = 4
     })
+
+    -- Automatic update notification when version advances
+    task.delay(0.6, function()
+        if not W.ScreenGui or not W.ScreenGui.Parent then return end
+        local seenVersion = nil
+        local verPath = W.ConfigFolder .. "/_version.txt"
+        pcall(function()
+            if typeof(isfile) == "function" and typeof(readfile) == "function" and isfile(verPath) then
+                seenVersion = readfile(verPath):gsub("%s+", "")
+            end
+        end)
+        if seenVersion ~= NexaUI.Version then
+            pcall(function()
+                if typeof(isfolder) == "function" and typeof(makefolder) == "function" and not isfolder(W.ConfigFolder) then
+                    makefolder(W.ConfigFolder)
+                end
+                if typeof(writefile) == "function" then
+                    writefile(verPath, NexaUI.Version)
+                end
+            end)
+            W:Notify({
+                Title = "Updated to v" .. NexaUI.Version,
+                Content = "Frost & Rain themes, Config Manager & Auto Responsive. Tap What's New in Theme tab.",
+                Type = "info",
+                Duration = 6
+            })
+        end
+    end)
 
     NexaUI._lastWindow = W
     return W
@@ -4187,8 +4831,21 @@ function NexaUI:LoadConfig(name)
     if self._lastWindow then self._lastWindow:LoadConfig(name) end
 end
 
+function NexaUI:DeleteConfig(name)
+    if self._lastWindow then self._lastWindow:DeleteConfig(name) end
+end
+
+function NexaUI:ListConfigs()
+    if self._lastWindow then return self._lastWindow:ListConfigs() end
+    return {"Default"}
+end
+
 function NexaUI:SetConfigName(name)
     if self._lastWindow then self._lastWindow:SetConfigName(name) end
+end
+
+function NexaUI:ShowChangelog()
+    if self._lastWindow then self._lastWindow:ShowChangelog() end
 end
 
 function NexaUI:Toggle()
