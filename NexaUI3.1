@@ -3998,7 +3998,7 @@ function NexaUI:CreateWindow(config)
 
     -- config manager (list, save/overwrite, load, delete, active status)
     local function sanitizeCfgName(n)
-        local clean = tostring(n or ""):gsub("^%s+", ""):gsub("%s+$", ""):gsub("[/\:?*<>|"]", "")
+        local clean = tostring(n or ""):gsub("^%s+", ""):gsub("%s+$", ""):gsub('[/\\:?*<>|"]', "")
         if clean == "" then return "Default" end
         return clean
     end
@@ -4020,7 +4020,7 @@ function NexaUI:CreateWindow(config)
         pcall(function()
             if typeof(listfiles) == "function" and typeof(isfolder) == "function" and isfolder(self.ConfigFolder) then
                 for _, fp in ipairs(listfiles(self.ConfigFolder)) do
-                    local fname = tostring(fp):match("([^/\]+)%.json$")
+                    local fname = tostring(fp):match("([^/\\]+)%.json$")
                     if fname then addCfg(fname) end
                 end
             end
